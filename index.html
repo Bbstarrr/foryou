@@ -28,7 +28,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: ui-rounded, 'Nunito', 'Quicksand', 'Segoe UI', system-ui, sans-serif;
+      font-family: ui-rounded, 'Nunito', 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       color: var(--ink);
       background: linear-gradient(180deg, #9d8ed6 0%, #cbb0e8 36%, #f5c6de 72%, #fde5ec 100%);
       overscroll-behavior: none;
@@ -222,7 +222,7 @@
   <div id="screen-fade"></div>
 
   <!-- ==================== 1. SECRET CODE LOCK SCREEN ==================== -->
-  <div id="lock-screen" class="relative w-full h-full flex flex-col justify-between overflow-hidden">
+  <div id="lock-screen" class="relative w-full h-[100dvh] flex flex-col justify-between overflow-hidden">
     <div class="absolute top-3 right-3 z-30">
       <button onclick="toggleMusic()" class="cozy-btn lavender music-toggle-btn text-xs px-3 py-1.5">
         🔊 Music On
@@ -245,8 +245,8 @@
       </svg>
     </div>
 
-    <!-- Header & Secret Code Card -->
-    <div id="lock-header" class="relative z-20 flex flex-col items-center text-center pt-10 sm:pt-14 px-4 transition-all duration-500">
+    <!-- Header & Secret Code Card (centered vertically so Duck & Puppy stay visible below) -->
+    <div id="lock-header" class="relative z-20 flex-1 flex flex-col items-center justify-center text-center pt-10 pb-2 px-4 transition-all duration-500">
       <h1 class="text-3xl sm:text-5xl font-extrabold text-[#4a3347] tracking-tight" style="font-family: Georgia, serif; text-shadow: 0 2px 0 rgba(255,255,255,0.85);">
         For the Birthday Duck
       </h1>
@@ -254,7 +254,7 @@
         Enter our secret code to start the adventure.
       </p>
 
-      <div id="pin-card" class="cozy-card mt-5 sm:mt-6 px-5 py-4 w-full max-w-[290px] flex flex-col items-center gap-3 transition-all duration-500">
+      <div id="pin-card" class="cozy-card mt-6 px-5 py-4 w-full max-w-[290px] flex flex-col items-center gap-3 transition-all duration-500">
         <div class="flex items-center justify-center gap-2.5">
           <div class="pin-box" id="pb-0"></div>
           <div class="pin-box" id="pb-1"></div>
@@ -280,15 +280,15 @@
     </div>
 
     <!-- Pastel Hills, Grass & Stage Canvas -->
-    <div class="relative w-full h-[210px] shrink-0 overflow-hidden">
-      <svg class="absolute inset-x-0 bottom-0 w-full h-[210px] pointer-events-none" viewBox="0 0 1200 210" preserveAspectRatio="none">
-        <path d="M0,130 Q180,55 380,125 T780,115 T1200,125 L1200,210 L0,210 Z" fill="rgba(255,255,255,0.36)"/>
-        <path d="M0,152 Q240,108 520,148 T1020,142 L1200,150 L1200,210 L0,210 Z" fill="#9ed89f"/>
-        <rect x="0" y="160" width="1200" height="50" fill="#73b874"/>
-        <rect x="0" y="182" width="1200" height="28" fill="#c88d5d"/>
-        <rect x="0" y="178" width="1200" height="6" fill="#5da65f"/>
+    <div class="relative w-full h-[200px] shrink-0 overflow-hidden">
+      <svg class="absolute inset-x-0 bottom-0 w-full h-[200px] pointer-events-none" viewBox="0 0 1200 200" preserveAspectRatio="none">
+        <path d="M0,120 Q180,45 380,115 T780,105 T1200,115 L1200,200 L0,200 Z" fill="rgba(255,255,255,0.36)"/>
+        <path d="M0,142 Q240,98 520,138 T1020,132 L1200,140 L1200,200 L0,200 Z" fill="#9ed89f"/>
+        <rect x="0" y="150" width="1200" height="50" fill="#73b874"/>
+        <rect x="0" y="172" width="1200" height="28" fill="#c88d5d"/>
+        <rect x="0" y="168" width="1200" height="6" fill="#5da65f"/>
       </svg>
-      <canvas id="lock-stage-canvas" class="relative z-10 w-full h-[210px]"></canvas>
+      <canvas id="lock-stage-canvas" class="relative z-10 w-full h-[200px]"></canvas>
     </div>
   </div>
 
@@ -398,43 +398,41 @@
   </div>
 
   <script>
-    // Prevent iOS Safari double-tap zoom & pinch zoom on lock, home, and all games
+    // Prevent iOS Safari double-tap zoom & pinch zoom
     let lastTouchEnd = 0;
     document.addEventListener('touchend', e => {
       const now = Date.now();
       if (now - lastTouchEnd <= 320) {
-        if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'CANVAS' || e.target.closest('button'))) {
-          // Allow button/canvas tap while blocking zoom
-        }
         e.preventDefault();
       }
       lastTouchEnd = now;
     }, { passive: false });
-    document.addEventListener('dblclick', e => {
-      e.preventDefault();
-    }, { passive: false });
+    document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
     document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
     document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
     document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
 
     /*************************************************************************
-     * 1. ADORABLE KAWAII SPRITES & SPEECH BUBBLE HELPER
+     * 1. ADORABLE KAWAII SPRITES & SPEECH BUBBLE HELPER (iOS TEXT-SAFE)
      *************************************************************************/
     function drawSpeechBubble(ctx, cx, bottomY, text, color = '#4a3347', bg = '#fffdf9') {
       ctx.save();
-      ctx.font = '700 13.5px ui-rounded, Nunito, system-ui, sans-serif';
-      const padX = 14;
-      const padY = 8;
-      const lineH = 19;
+      ctx.font = '700 13px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const padX = 16;
+      const padY = 9;
+      const lineH = 18;
       const maxBubbleW = 240;
 
-      // Wrap long lines so text always stays neatly inside the white bubble
+      // Wrap lines safely with extra width cushion for iOS emojis
       const words = String(text).split(' ');
       const lines = [];
       let curLine = '';
       for (const word of words) {
         const test = curLine ? curLine + ' ' + word : word;
-        if (ctx.measureText(test).width + padX * 2 > maxBubbleW && curLine) {
+        if (ctx.measureText(test).width + padX * 2 + 12 > maxBubbleW && curLine) {
           lines.push(curLine);
           curLine = word;
         } else {
@@ -449,7 +447,7 @@
         if (lw > maxLineW) maxLineW = lw;
       }
 
-      const w = Math.max(96, Math.ceil(maxLineW) + padX * 2);
+      const w = Math.max(108, Math.ceil(maxLineW) + padX * 2 + 10);
       const h = lines.length * lineH + padY * 2;
       const x = cx - w / 2;
       const y = bottomY - h;
@@ -457,14 +455,15 @@
       ctx.fillStyle = 'rgba(74,51,71,0.16)';
       ctx.beginPath(); ctx.roundRect(x, y + 4, w, h, 14); ctx.fill();
 
-      ctx.fillStyle = bg; ctx.strokeStyle = '#4a3347'; ctx.lineWidth = 2.8;
+      ctx.fillStyle = bg; ctx.strokeStyle = '#4a3347'; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke();
 
+      // Tail pointer
       ctx.fillStyle = bg;
       ctx.beginPath(); ctx.moveTo(cx - 7, y + h - 1); ctx.lineTo(cx, y + h + 8); ctx.lineTo(cx + 7, y + h - 1); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(cx - 7, y + h - 1); ctx.lineTo(cx, y + h + 8); ctx.lineTo(cx + 7, y + h - 1); ctx.stroke();
 
-      ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
       const startTextY = y + padY + lineH / 2;
       lines.forEach((ln, i) => {
         ctx.fillText(ln, cx, startTextY + i * lineH);
@@ -613,7 +612,7 @@
     }
 
     /*************************************************************************
-     * 2. WEB AUDIO API SYNTHESIZER (HAPPY BIRTHDAY AT HOME)
+     * 2. WEB AUDIO API SYNTHESIZER (SYAHDU PIANO + MUSIC BOX)
      *************************************************************************/
     let audioCtx = null;
     let musicOn = true;
@@ -622,16 +621,15 @@
 
     const N = {
       _: 0,
-      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+      G3: 196.00, A3: 220.00, B3: 246.94,
+      C4: 261.63, Cs4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+      C5: 523.25, Cs5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Gs5: 830.61, A5: 880.00, Bb5: 932.33, B5: 987.77,
+      C6: 1046.50
     };
 
     const TRACKS = {
-      map:    {
+      map: {
         name: 'Happy Birthday 🎂',
-        tempo: 280,
-        wave: 'sine',
-        // Smooth music-box rhythm with [frequency, duration in beats]
         seq: [
           [N.G4, 0.75], [N.G4, 0.25], [N.A4, 1], [N.G4, 1], [N.C5, 1], [N.B4, 2], [N._, 0.5],
           [N.G4, 0.75], [N.G4, 0.25], [N.A4, 1], [N.G4, 1], [N.D5, 1], [N.C5, 2], [N._, 0.5],
@@ -639,15 +637,12 @@
           [N.F5, 0.75], [N.F5, 0.25], [N.E5, 1], [N.C5, 1], [N.D5, 1], [N.C5, 2.2], [N._, 1]
         ]
       },
-      house:  { name: 'Music Box Lullaby',  tempo: 340, wave: 'sine',     notes: [N.E5,N.G5,N.C5,N.E5,N.A4,N.C5,N.F5,N._,N.D5,N.F5,N.B4,N.D5,N.G4,N.B4,N.C5,N._] },
-      game1:  { name: 'Starlight Dash',     tempo: 180, wave: 'triangle', notes: [N.C5,N.G4,N.E4,N.G4,N.F4,N.A4,N.C5,N.A4,N.G4,N.B4,N.D5,N.B4,N.C5,N.G4,N.E4,N.C4] },
-      game2:  { name: 'Block Groove',       tempo: 175, wave: 'square',   notes: [N.E4,N.G4,N.A4,N.G4,N.C5,N.B4,N.A4,N.G4,N.F4,N.A4,N.C5,N.A4,N.G4,N.E4,N.D4,N.G4] },
+      house:  { name: 'Music Box Lullaby',  tempo: 360, wave: 'sine',     notes: [N.E5,N.G5,N.C5,N.E5,N.A4,N.C5,N.F5,N._,N.D5,N.F5,N.B4,N.D5,N.G4,N.B4,N.C5,N._] },
+      game2:  { name: 'Block Groove',       tempo: 185, wave: 'triangle', notes: [N.E4,N.G4,N.A4,N.G4,N.C5,N.B4,N.A4,N.G4,N.F4,N.A4,N.C5,N.A4,N.G4,N.E4,N.D4,N.G4] },
       game3:  { name: 'Cozy Puzzle',        tempo: 285, wave: 'sine',     notes: [N.C4,N.D4,N.E4,N.G4,N.E4,N.D4,N.C4,N._,N.F4,N.E4,N.D4,N.C4,N.D4,N.G4,N.E4,N._] },
-      game4:  { name: 'Duck Quest',         tempo: 155, wave: 'sawtooth', notes: [N.C4,N.C4,N.G4,N.G4,N.A4,N.G4,N.F4,N.E4,N.D4,N.F4,N.A4,N.G4,N.C5,N.B4,N.A4,N.G4] },
+      game4:  { name: 'Duck Quest',         tempo: 170, wave: 'triangle', notes: [N.C4,N.C4,N.G4,N.G4,N.A4,N.G4,N.F4,N.E4,N.D4,N.F4,N.A4,N.G4,N.C5,N.B4,N.A4,N.G4] },
       game5:  { name: 'Sweet Cards',        tempo: 260, wave: 'sine',     notes: [N.G4,N.E4,N.C5,N.G4,N.A4,N.F4,N.C5,N.A4,N.G4,N.E4,N.D5,N.B4,N.C5,N.G4,N.E4,N._] },
-      game6:  { name: 'Ducky Bounce',       tempo: 160, wave: 'square',   notes: [N.E5,N.D5,N.C5,N.D5,N.E5,N.E5,N.E5,N._,N.D5,N.D5,N.D5,N._,N.E5,N.G5,N.G5,N._] },
-      game7:  { name: 'Berry Trail',        tempo: 190, wave: 'triangle', notes: [N.A4,N.C5,N.E5,N.C5,N.G4,N.B4,N.D5,N.B4,N.F4,N.A4,N.C5,N.A4,N.G4,N.E4,N.C4,N.G4] },
-      game8:  { name: 'Bubble Float',       tempo: 165, wave: 'sine',     notes: [N.G4,N.G4,N.A4,N.G4,N.B4,N.A4,N.G4,N._,N.C5,N.B4,N.A4,N.G4,N.D5,N.C5,N.B4,N._] },
+      game6:  { name: 'Ducky Bounce',       tempo: 170, wave: 'triangle', notes: [N.E5,N.D5,N.C5,N.D5,N.E5,N.E5,N.E5,N._,N.D5,N.D5,N.D5,N._,N.E5,N.G5,N.G5,N._] },
       game9:  { name: 'Smart Chimes',       tempo: 245, wave: 'triangle', notes: [N.E4,N.G4,N.B4,N.E5,N.D5,N.B4,N.G4,N.B4,N.C5,N.A4,N.F4,N.A4,N.G4,N.E4,N.D4,N._] },
       game10: { name: 'Piano Mode Only 🎹', tempo: 220, wave: 'sine',     notes: [] }
     };
@@ -676,24 +671,64 @@
       } catch (e) {}
     }
 
+    // Warm syahdu grand-piano / music-box tone for Piano Tiles
+    function playPianoNote(freq, dur = 1.15) {
+      if (!musicOn || !audioCtx || freq <= 0) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(Math.min(2800, freq * 5), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(400, freq * 1.4), now + dur);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.setValueAtTime(0.22, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.26, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        osc1.connect(filter);
+        osc2.connect(g2);
+        g2.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.05);
+        osc2.stop(now + dur + 0.05);
+      } catch (e) {}
+    }
+
     function playSFX(kind) {
       ensureAudio();
       if (!musicOn) return;
       if (kind === 'sad') {
-        playTone(300, 0.22, 'sawtooth', 0.18);
-        setTimeout(() => playTone(220, 0.34, 'sawtooth', 0.18), 160);
+        playTone(300, 0.22, 'sawtooth', 0.14);
+        setTimeout(() => playTone(220, 0.34, 'sawtooth', 0.14), 160);
       } else if (kind === 'win') {
-        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.22), i * 90));
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.20), i * 90));
       } else if (kind === 'pop') {
-        playTone(660, 0.08, 'sine', 0.20);
+        playTone(660, 0.08, 'sine', 0.18);
       } else if (kind === 'tap') {
-        playTone(460, 0.05, 'triangle', 0.16);
+        playTone(460, 0.05, 'triangle', 0.14);
       }
     }
 
     function stopMusic() {
       if (musicTimer) {
         clearInterval(musicTimer);
+        clearTimeout(musicTimer);
         musicTimer = null;
       }
     }
@@ -707,7 +742,6 @@
       const gs = document.getElementById('gm-song');
       if (gs) gs.textContent = '🎵 ' + t.name;
 
-      // Play smooth rhythmic sequence for the park Happy Birthday music-box melody
       if (t.seq && t.seq.length > 0) {
         const beatMs = 460;
         const playNext = () => {
@@ -715,26 +749,7 @@
           const [freq, beats] = t.seq[noteStep % t.seq.length];
           const durSec = (beats * beatMs) / 1000;
           if (musicOn && audioCtx && freq > 0) {
-            try {
-              const now = audioCtx.currentTime;
-              const osc = audioCtx.createOscillator();
-              const osc2 = audioCtx.createOscillator();
-              const gain = audioCtx.createGain();
-              osc.type = 'sine';
-              osc2.type = 'triangle';
-              osc.frequency.setValueAtTime(freq, now);
-              osc2.frequency.setValueAtTime(freq, now);
-              gain.gain.setValueAtTime(0.001, now);
-              gain.gain.linearRampToValueAtTime(0.13, now + 0.04);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + durSec * 1.15);
-              osc.connect(gain);
-              osc2.connect(gain);
-              gain.connect(audioCtx.destination);
-              osc.start(now);
-              osc2.start(now);
-              osc.stop(now + durSec * 1.2);
-              osc2.stop(now + durSec * 1.2);
-            } catch (e) {}
+            playPianoNote(freq, durSec * 1.4);
           }
           noteStep++;
           musicTimer = setTimeout(playNext, beats * beatMs);
@@ -748,17 +763,12 @@
       musicTimer = setInterval(() => {
         if (!musicOn || !audioCtx) return;
         const f = t.notes[noteStep % t.notes.length];
-        if (f > 0) playTone(f, isMusicBox ? 0.55 : (t.tempo / 1000) * 0.85, t.wave, isMusicBox ? 0.16 : 0.12);
+        if (f > 0) {
+          if (isMusicBox) playPianoNote(f, 0.85);
+          else playTone(f, (t.tempo / 1000) * 0.85, t.wave, 0.12);
+        }
         noteStep++;
       }, t.tempo);
-    }
-
-    function stopMusic() {
-      if (musicTimer) {
-        clearInterval(musicTimer);
-        clearTimeout(musicTimer);
-        musicTimer = null;
-      }
     }
 
     function toggleMusic() {
@@ -815,7 +825,7 @@
     function resizeLockStage() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const vw = window.innerWidth;
-      const vh = 210;
+      const vh = 200;
       lockCanvas.style.width = vw + 'px';
       lockCanvas.style.height = vh + 'px';
       lockCanvas.width = Math.round(vw * dpr);
@@ -823,7 +833,7 @@
       lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (lockMode !== 'reunion') {
         const cx = vw / 2;
-        const spread = Math.min(130, vw * 0.25);
+        const spread = Math.min(125, vw * 0.25);
         duckStageX = cx - spread;
         dogStageX = cx + spread;
       }
@@ -848,10 +858,10 @@
     function animateLockStage() {
       if (document.getElementById('lock-screen').classList.contains('hidden')) return;
       lockTime += 0.04;
-      const w = window.innerWidth, h = 210;
+      const w = window.innerWidth, h = 200;
       lctx.clearRect(0, 0, w, h);
 
-      const cx = w / 2, baseY = 148;
+      const cx = w / 2, baseY = 138;
       let duckWalking = false, dogWalking = false, happy = false;
 
       if (lockMode === 'reunion') {
@@ -879,12 +889,12 @@
         lctx.restore();
       }
 
-      drawKawaiiDuck(lctx, duckStageX, baseY, 1.24, 1, lockTime, duckWalking, happy);
-      drawKawaiiPuppy(lctx, dogStageX, baseY, 1.22, -1, lockTime, { sad: lockMode === 'sad', walking: dogWalking, happy });
+      drawKawaiiDuck(lctx, duckStageX, baseY, 1.2, 1, lockTime, duckWalking, happy);
+      drawKawaiiPuppy(lctx, dogStageX, baseY, 1.18, -1, lockTime, { sad: lockMode === 'sad', walking: dogWalking, happy });
 
       if (speechMsg) {
         const isSad = lockMode === 'sad';
-        drawSpeechBubble(lctx, dogStageX, baseY - 58, speechMsg, isSad ? '#b8325a' : '#4a3347', isSad ? '#fff4f7' : '#fffdf9');
+        drawSpeechBubble(lctx, dogStageX, baseY - 56, speechMsg, isSad ? '#b8325a' : '#4a3347', isSad ? '#fff4f7' : '#fffdf9');
       }
 
       confettiParticles = confettiParticles.filter(p => {
@@ -1271,10 +1281,10 @@
       ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = 'rgba(255,253,249,0.95)';
-      ctx.beginPath(); ctx.roundRect(x - 64, y + 54, 128, 22, 10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(x - 66, y + 54, 132, 24, 11); ctx.fill();
       ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = '#4a3347';
-      ctx.font = '700 12px ui-rounded, Nunito, system-ui, sans-serif';
+      ctx.font = '700 12px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('🏡 ' + s.name, x, y + 66);
       ctx.restore();
@@ -1320,7 +1330,8 @@
       ctx.beginPath(); ctx.roundRect(x - 58, y + 36, 116, 22, 10); ctx.fill();
       ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = '#4a3347';
-      ctx.font = '700 12px ui-rounded, Nunito, system-ui, sans-serif';
+      ctx.font = '700 12px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(s.name, x, y + 48);
       ctx.restore();
     }
@@ -1484,11 +1495,11 @@
     ];
 
     const HOUSE_OBJECTS = [
-      { id: 'window', x: 145, y: 130, r: 80, label: 'Read: Our Promise', icon: '🌙', tag: 'Our Promise & Future', title: 'Under the Same Sky', body: "No matter how busy life gets, I promise to always listen, always support your dreams, and always be your safe place.\n\nHere is to many more birthdays, adventures, and cozy evenings together—hand in hand.", foot: '— Today, tomorrow, always 🌙' },
-      { id: 'cake', x: 375, y: 130, r: 82, label: 'Read: Next Year Wishes', icon: '🎂', tag: 'Wishes for Next Year', title: 'Happy Birthday, My Love!', body: "In your new year, I wish you good health, calm days, big smiles, and every dream in your heart coming true.\n\nMay this next chapter be your happiest one yet—with lots of sweet cake and me cheering for you right beside you!", foot: '— Make a big wish! ✨' },
-      { id: 'photos', x: 125, y: 340, r: 80, label: 'Read: About Us', icon: '🖼️', tag: 'About Us', title: 'So Lucky to Have You', body: "You make every ordinary day feel warmer, brighter, and full of love. Thank you for choosing me, for being patient, and for holding my hand through every little moment.\n\nI am so proud to call you mine.", foot: '— Duck & Puppy forever 🦆💗🐶' },
-      { id: 'sofa', x: 385, y: 360, r: 80, label: 'Read: Favorite Moments', icon: '🛋️', tag: 'Our Favorite Moments', title: 'Every Laugh With You', body: "From our silly jokes to late-night chats that never feel long enough, being with you is my favorite place in the world.\n\nEven doing nothing at all feels like the best memory when you are right next to me.", foot: '— Always laughing together 💛' },
-      { id: 'books', x: 145, y: 560, r: 80, label: 'Read: Why I Love You', icon: '📚', tag: 'Little Things I Love', title: '1000 Reasons & More', body: "• The way your smile lights up the whole room.\n• How kind and gentle your heart is.\n• Your cute laugh when something is funny.\n• Simply because you are YOU.", foot: '— I love you so much 💕' },
+      { id: 'window', x: 145, y: 130, r: 80, label: 'Read: Our Promise', shortLabel: 'Our Promise', icon: '🌙', tag: 'Our Promise & Future', title: 'Under the Same Sky', body: "No matter how busy life gets, I promise to always listen, always support your dreams, and always be your safe place.\n\nHere is to many more birthdays, adventures, and cozy evenings together—hand in hand.", foot: '— Today, tomorrow, always 🌙' },
+      { id: 'cake', x: 375, y: 130, r: 82, label: 'Read: Next Year Wishes', shortLabel: 'Birthday Cake', icon: '🎂', tag: 'Wishes for Next Year', title: 'Happy Birthday, My Love!', body: "In your new year, I wish you good health, calm days, big smiles, and every dream in your heart coming true.\n\nMay this next chapter be your happiest one yet—with lots of sweet cake and me cheering for you right beside you!", foot: '— Make a big wish! ✨' },
+      { id: 'photos', x: 125, y: 340, r: 80, label: 'Read: About Us', shortLabel: 'About Us', icon: '🖼️', tag: 'About Us', title: 'So Lucky to Have You', body: "You make every ordinary day feel warmer, brighter, and full of love. Thank you for choosing me, for being patient, and for holding my hand through every little moment.\n\nI am so proud to call you mine.", foot: '— Duck & Puppy forever 🦆💗🐶' },
+      { id: 'sofa', x: 385, y: 360, r: 80, label: 'Read: Favorite Moments', shortLabel: 'Favorite Spot', icon: '🛋️', tag: 'Our Favorite Moments', title: 'Every Laugh With You', body: "From our silly jokes to late-night chats that never feel long enough, being with you is my favorite place in the world.\n\nEven doing nothing at all feels like the best memory when you are right next to me.", foot: '— Always laughing together 💛' },
+      { id: 'books', x: 145, y: 560, r: 80, label: 'Read: Why I Love You', shortLabel: 'Love Notes', icon: '📚', tag: 'Little Things I Love', title: '1000 Reasons & More', body: "• The way your smile lights up the whole room.\n• How kind and gentle your heart is.\n• Your cute laugh when something is funny.\n• Simply because you are YOU.", foot: '— I love you so much 💕' },
       { id: 'door', x: 260, y: 770, r: 80, label: 'Back to Park', icon: '🚪', isDoor: true }
     ];
 
@@ -1737,7 +1748,7 @@
         hctx.beginPath(); hctx.arc(nearHouseObj.x, nearHouseObj.y, 68, 0, Math.PI * 2); hctx.fill();
       }
 
-      // 1. Starry Window — Top-left (145, 130)
+      // 1. Starry Window
       hctx.fillStyle = '#2f2957'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3.5;
       hctx.beginPath(); hctx.roundRect(80, 52, 130, 82, 12); hctx.fill(); hctx.stroke();
       hctx.fillStyle = '#ffe066';
@@ -1749,7 +1760,7 @@
       hctx.strokeStyle = '#fff5f7'; hctx.lineWidth = 4;
       hctx.beginPath(); hctx.moveTo(145, 52); hctx.lineTo(145, 134); hctx.moveTo(80, 93); hctx.lineTo(210, 93); hctx.stroke();
 
-      // 2. Cake Table — Top-right (375, 130)
+      // 2. Cake Table
       hctx.fillStyle = '#b57b4a'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
       hctx.beginPath(); hctx.roundRect(310, 102, 130, 62, 16); hctx.fill(); hctx.stroke();
       hctx.fillStyle = '#fffdf9';
@@ -1757,7 +1768,7 @@
       hctx.font = '38px sans-serif'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
       hctx.fillText('🎂', 375, 130);
 
-      // 3. Photo Wall — Middle-left (125, 340)
+      // 3. Photo Wall
       const frames = [{ x: 64, y: 292, c: '#ffe0ec', e: '🦆' }, { x: 112, y: 280, c: '#e2d4fa', e: '💗' }, { x: 158, y: 296, c: '#fff5c2', e: '🐶' }];
       frames.forEach(f => {
         hctx.fillStyle = '#fffdf9'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 2.6;
@@ -1767,7 +1778,7 @@
         hctx.fillText(f.e, f.x + 20, f.y + 21);
       });
 
-      // 4. Sofa — Middle-right (385, 360)
+      // 4. Sofa
       hctx.fillStyle = '#ff85b3'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
       hctx.beginPath(); hctx.roundRect(338, 302, 94, 116, 18); hctx.fill(); hctx.stroke();
       hctx.fillStyle = '#ffabc9';
@@ -1777,7 +1788,7 @@
       hctx.fillStyle = '#fffdf9';
       hctx.beginPath(); hctx.roundRect(360, 368, 30, 26, 8); hctx.fill(); hctx.stroke();
 
-      // 5. Bookshelf — Bottom-center-left (145, 560)
+      // 5. Bookshelf
       hctx.fillStyle = '#a06a3e'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
       hctx.beginPath(); hctx.roundRect(102, 495, 86, 130, 12); hctx.fill(); hctx.stroke();
       const bCols = ['#ff85b3', '#ffe066', '#94dbf7', '#b388ff', '#a5d6a7'];
@@ -1789,24 +1800,33 @@
         }
       }
 
-      // Labels for corners
-      hctx.font = '700 12px ui-rounded, Nunito, system-ui, sans-serif';
-      hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+      // Labels for corners (Explicitly reset alignment & sizing for iOS)
+      hctx.save();
+      hctx.font = '700 12px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
+      hctx.textAlign = 'center';
+      hctx.textBaseline = 'middle';
       HOUSE_OBJECTS.forEach(o => {
         if (o.isDoor) return;
-        hctx.fillStyle = 'rgba(255,253,249,0.92)';
-        hctx.beginPath(); hctx.roundRect(o.x - 54, o.y + 48, 108, 22, 9); hctx.fill();
+        const label = o.icon + ' ' + o.shortLabel;
+        const tw = hctx.measureText(label).width;
+        const bw = Math.max(114, tw + 24);
+        hctx.fillStyle = 'rgba(255,253,249,0.94)';
+        hctx.beginPath(); hctx.roundRect(o.x - bw / 2, o.y + 52, bw, 24, 11); hctx.fill();
         hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 1.8; hctx.stroke();
         hctx.fillStyle = '#4a3347';
-        hctx.fillText(o.icon + ' ' + o.tag.split(' ')[1], o.x, o.y + 59);
+        hctx.fillText(label, o.x, o.y + 64);
       });
+      hctx.restore();
 
-      // 6. Exit Door — Bottom center (260, 770)
+      // 6. Exit Door
+      hctx.save();
       hctx.fillStyle = '#ff9ebb'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
-      hctx.beginPath(); hctx.roundRect(260 - 62, 770 - 18, 124, 38, 10); hctx.fill(); hctx.stroke();
+      hctx.beginPath(); hctx.roundRect(260 - 66, 770 - 19, 132, 38, 11); hctx.fill(); hctx.stroke();
       hctx.fillStyle = '#4a3347';
-      hctx.font = '700 13px ui-rounded, Nunito, system-ui, sans-serif';
+      hctx.font = '700 13px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
+      hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
       hctx.fillText('🚪 Exit to Park', 260, 770 + 1);
+      hctx.restore();
 
       // Draw Characters
       if (hDog.y < hDuck.y) {
@@ -1855,7 +1875,6 @@
       document.getElementById('game-modal').classList.remove('hidden');
       boothBadge.classList.add('hidden');
 
-      // Pause/stop background music for Piano Tiles so only piano notes are heard
       if (id === 10) {
         stopMusic();
         const gs = document.getElementById('gm-song');
@@ -2262,7 +2281,7 @@
       startLevel();
     }
 
-    /* 6. PET POP (Varied Cute Animals + Sweet Messages) */
+    /* 6. PET POP */
     function launchWhackDuck(c) {
       const PETS = ['🦆','🐶','🐱','🐰','🐼','🐨','🦊','🐻'];
       const CUTE_MSGS = [
@@ -2302,7 +2321,7 @@
       return () => clearInterval(t);
     }
 
-    /* 9. QUICK MATH — +, -, ×, ÷ & 3-Number Problems (Harder) + Love & Motivation Messages */
+    /* 9. QUICK MATH */
     function launchQuickMath(c) {
       const LOVE_MSGS = [
         'Math is easy, falling for you was even easier! 💕',
@@ -2326,7 +2345,6 @@
         const mode = Math.floor(Math.random() * 5);
         let text = '', ans = 0;
         if (mode === 0) {
-          // Harder Addition (2 or 3 numbers)
           const a = 12 + Math.floor(Math.random() * 28);
           const b = 11 + Math.floor(Math.random() * 25);
           if (Math.random() < 0.65) {
@@ -2338,26 +2356,22 @@
             ans = a + b;
           }
         } else if (mode === 1) {
-          // Harder Subtraction (non-negative)
           const a = 30 + Math.floor(Math.random() * 50);
           const b = 12 + Math.floor(Math.random() * Math.min(28, a - 1));
           text = `${a} - ${b}`;
           ans = a - b;
         } else if (mode === 2) {
-          // Harder Multiplication
           const a = 4 + Math.floor(Math.random() * 11);
           const b = 3 + Math.floor(Math.random() * 10);
           text = `${a} × ${b}`;
           ans = a * b;
         } else if (mode === 3) {
-          // Harder exact integer Division
           const b = 3 + Math.floor(Math.random() * 10);
           const q = 4 + Math.floor(Math.random() * 11);
           const a = b * q;
           text = `${a} ÷ ${b}`;
           ans = q;
         } else {
-          // Harder 3-number mix (a × b + c or a × b - c)
           const a = 3 + Math.floor(Math.random() * 8);
           const b = 3 + Math.floor(Math.random() * 8);
           const d = 4 + Math.floor(Math.random() * 15);
@@ -2403,125 +2417,216 @@
       render();
     }
 
-    /* 10. PIANO TILES — Piano Notes Only (Background Music Stopped) */
+    /* 10. PIANO TILES — FULL MELODY & ACCURATE RHYTHM (SYAHDU PIANO) */
     function launchPianoTiles(c) {
       const SONG_BANK = [
-        { title: 'BLACKPINK - DDU-DU DDU-DU', notes: [N.E4,N.E4,N.G4,N.A4,N.E4,N.E4,N.G4,N.A4,N.E4,N.G4,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4,N.G4,N.E4] },
-        { title: 'BLACKPINK - How You Like That', notes: [N.A4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4] },
-        { title: 'BLACKPINK - Pink Venom', notes: [N.E4,N.G4,N.A4,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.B4,N.E5] },
-        { title: 'BLACKPINK - Lovesick Girls', notes: [N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.C5] },
-        { title: 'EXO - Love Shot', notes: [N.E4,N.G4,N.A4,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4] },
-        { title: 'EXO - Growl', notes: [N.A4,N.C5,N.D5,N.E5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5] },
-        { title: 'EXO - Monster', notes: [N.E4,N.E4,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.B4,N.A4,N.G4,N.E4,N.D4] },
-        { title: 'EXO - Tempo', notes: [N.G4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5] },
-        { title: 'GOT7 - Just Right', notes: [N.C5,N.D5,N.E5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.E5] },
-        { title: 'GOT7 - If You Do', notes: [N.A4,N.G4,N.E4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.E4,N.A4] },
-        { title: 'GOT7 - Hard Carry', notes: [N.E4,N.E4,N.G4,N.A4,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.B4,N.E5,N.B4] },
-        { title: 'GOT7 - Lullaby', notes: [N.G4,N.B4,N.D5,N.E5,N.D5,N.B4,N.A4,N.G4,N.A4,N.B4,N.D5,N.G5,N.E5,N.D5,N.B4,N.A4,N.G4,N.A4,N.B4,N.D5] },
-        { title: 'NewJeans - Super Shy', notes: [N.G4,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.D5,N.C5] },
-        { title: 'NewJeans - Ditto', notes: [N.E5,N.D5,N.B4,N.G4,N.A4,N.B4,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.E5,N.D5,N.B4,N.G4,N.A4,N.B4,N.G4] },
-        { title: 'NewJeans - Hype Boy', notes: [N.C5,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.E5,N.D5] },
-        { title: 'NewJeans - OMG', notes: [N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.E5,N.G5,N.A5,N.G5,N.E5,N.D5,N.C5,N.D5,N.E5,N.D5,N.C5] },
-        { title: 'NewJeans - Attention', notes: [N.A4,N.C5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4] },
-        { title: 'BTS - Dynamite', notes: [N.C5,N.E5,N.G5,N.G5,N.E5,N.D5,N.C5,N.D5,N.E5,N.G5,N.A5,N.G5,N.E5,N.D5,N.C5,N.C5,N.E5,N.G5,N.E5,N.D5] },
-        { title: 'BTS - Butter', notes: [N.E4,N.G4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.D5,N.C5,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5] },
-        { title: 'Taylor Swift - Lover', notes: [N.G4,N.B4,N.D5,N.G5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.C5,N.D5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4] },
-        { title: 'Taylor Swift - Shake It Off', notes: [N.E5,N.D5,N.C5,N.D5,N.E5,N.E5,N.E5,N.G4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.C5,N.D5,N.E5,N.C5] },
-        { title: 'Ed Sheeran - Shape of You', notes: [N.E4,N.G4,N.E4,N.A4,N.E4,N.G4,N.E4,N.D4,N.E4,N.G4,N.E4,N.A4,N.G4,N.E4,N.D4,N.C4,N.E4,N.G4,N.A4,N.G4] },
-        { title: 'Ed Sheeran - Perfect', notes: [N.G4,N.A4,N.B4,N.D5,N.C5,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.B4,N.C5,N.B4,N.A4,N.G4,N.D4,N.G4,N.A4,N.G4] },
-        { title: 'Cupid - FIFTY FIFTY', notes: [N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.C5] },
-        { title: 'Happy Birthday', notes: [N.G4,N.G4,N.A4,N.G4,N.C5,N.B4,N.G4,N.G4,N.A4,N.G4,N.D5,N.C5,N.G4,N.G4,N.G5,N.E5,N.C5,N.B4,N.A4,N.F5,N.F5,N.E5,N.C5,N.D5,N.C5] },
-        { title: 'Twinkle Twinkle', notes: [N.C4,N.C4,N.G4,N.G4,N.A4,N.A4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4,N.D4,N.C4,N.G4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4] },
-        { title: 'Ode to Joy', notes: [N.E4,N.E4,N.F4,N.G4,N.G4,N.F4,N.E4,N.D4,N.C4,N.C4,N.D4,N.E4,N.E4,N.D4,N.D4,N.E4,N.E4,N.F4,N.G4,N.G4,N.F4,N.E4,N.D4] },
-        { title: 'Jingle Bells', notes: [N.E4,N.E4,N.E4,N.E4,N.E4,N.E4,N.E4,N.G4,N.C4,N.D4,N.E4,N.F4,N.F4,N.F4,N.F4,N.F4,N.E4,N.E4,N.E4,N.D4,N.D4,N.E4,N.D4,N.G4] },
-        { title: 'Mary Had a Lamb', notes: [N.E4,N.D4,N.C4,N.D4,N.E4,N.E4,N.E4,N.D4,N.D4,N.D4,N.E4,N.G4,N.G4,N.E4,N.D4,N.C4,N.D4,N.E4,N.E4,N.E4,N.D4,N.D4,N.E4,N.D4,N.C4] },
-        { title: 'Fur Elise', notes: [N.E5,N.D5,N.E5,N.D5,N.E5,N.B4,N.D5,N.C5,N.A4,N.C4,N.E4,N.A4,N.B4,N.E4,N.G4,N.B4,N.C5] },
-        { title: 'Canon in C', notes: [N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4,N.F4,N.G4] },
-        { title: 'London Bridge', notes: [N.G4,N.A4,N.G4,N.F4,N.E4,N.F4,N.G4,N.D4,N.E4,N.F4,N.E4,N.F4,N.G4,N.G4,N.A4,N.G4,N.F4,N.E4,N.F4,N.G4,N.D4,N.G4,N.E4,N.C4] },
-        { title: 'Row Your Boat', notes: [N.C4,N.C4,N.C4,N.D4,N.E4,N.E4,N.D4,N.E4,N.F4,N.G4,N.C5,N.C5,N.C5,N.G4,N.G4,N.G4,N.E4,N.E4,N.E4,N.C4,N.C4,N.C4,N.G4,N.F4,N.E4,N.D4,N.C4] },
-        { title: 'Brahms Lullaby', notes: [N.E4,N.E4,N.G4,N.E4,N.E4,N.G4,N.E4,N.G4,N.C5,N.B4,N.A4,N.A4,N.G4,N.D4,N.E4,N.F4,N.D4,N.D4,N.E4,N.F4,N.D4,N.F4,N.B4,N.A4,N.G4,N.B4,N.C5] },
-        { title: 'Frere Jacques', notes: [N.C4,N.D4,N.E4,N.C4,N.C4,N.D4,N.E4,N.C4,N.E4,N.F4,N.G4,N.E4,N.F4,N.G4,N.G4,N.A4,N.G4,N.F4,N.E4,N.C4,N.C4,N.G4,N.C4] },
-        { title: 'Old MacDonald', notes: [N.G4,N.G4,N.G4,N.D4,N.E4,N.E4,N.D4,N.B4,N.B4,N.A4,N.A4,N.G4,N.D4,N.G4,N.G4,N.G4,N.D4,N.E4,N.E4,N.D4] },
-        { title: 'Baa Baa Sheep', notes: [N.C4,N.C4,N.G4,N.G4,N.A4,N.A4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4,N.D4,N.C4,N.G4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4] },
-        { title: 'Yankee Doodle', notes: [N.C4,N.C4,N.D4,N.E4,N.C4,N.E4,N.D4,N.C4,N.C4,N.D4,N.E4,N.C4,N.B4,N.C4,N.C4,N.D4,N.E4,N.F4,N.E4,N.D4,N.C4] },
-        { title: 'When Saints Go', notes: [N.C4,N.E4,N.F4,N.G4,N.C4,N.E4,N.F4,N.G4,N.C4,N.E4,N.F4,N.G4,N.E4,N.C4,N.E4,N.D4] },
-        { title: 'Amazing Grace', notes: [N.G4,N.C5,N.E5,N.C5,N.E5,N.D5,N.C5,N.A4,N.G4,N.G4,N.C5,N.E5,N.C5,N.E5,N.D5,N.G5] },
-        { title: 'You Are My Sunshine', notes: [N.G4,N.C4,N.D4,N.E4,N.E4,N.E4,N.D4,N.E4,N.C4,N.C4,N.C4,N.D4,N.E4,N.F4,N.A4,N.A4,N.G4,N.F4,N.E4] },
-        { title: 'Minuet in G', notes: [N.D5,N.G4,N.A4,N.B4,N.C5,N.D5,N.G4,N.G4,N.E5,N.C5,N.D5,N.E5,N.F5,N.G5,N.G4,N.G4] },
-        { title: 'Swan Lake', notes: [N.A4,N.E4,N.F4,N.G4,N.A4,N.F4,N.A4,N.F4,N.A4,N.D4,N.F4,N.E4,N.D4,N.E4,N.F4,N.E4] },
-        { title: 'River Flows', notes: [N.A4,N.E5,N.A4,N.E5,N.A4,N.B4,N.C5,N.D5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4] },
-        { title: 'Spring Waltz', notes: [N.G4,N.B4,N.D5,N.G5,N.F5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.C5,N.D5,N.G4] },
-        { title: 'Morning Dew', notes: [N.C5,N.G4,N.E4,N.C4,N.D4,N.F4,N.A4,N.D5,N.B4,N.G4,N.D4,N.G4,N.C5,N.E5,N.G5,N.C5] },
-        { title: 'Sakura Melody', notes: [N.A4,N.A4,N.B4,N.A4,N.A4,N.B4,N.A4,N.B4,N.C5,N.B4,N.A4,N.B4,N.A4,N.F4,N.E4,N.C4] },
-        { title: 'Moonlight Echo', notes: [N.C4,N.E4,N.G4,N.C4,N.E4,N.G4,N.C4,N.E4,N.G4,N.D4,N.F4,N.A4,N.D4,N.F4,N.A4] },
-        { title: 'Starry Waltz', notes: [N.E4,N.G4,N.C5,N.B4,N.G4,N.D4,N.F4,N.A4,N.G4,N.F4,N.E4,N.D4,N.C4,N.E4,N.G4,N.C5] },
-        { title: 'Pastel Dream', notes: [N.F4,N.A4,N.C5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.B4,N.D5,N.C5,N.B4,N.A4,N.G4,N.F4] },
-        { title: 'Cloud Nine', notes: [N.G4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.G4,N.E4,N.C4] },
-        { title: 'Honey Tea', notes: [N.E4,N.F4,N.G4,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4,N.D4,N.E4,N.G4,N.F4,N.E4,N.D4,N.C4] },
-        { title: 'Sunny Walk', notes: [N.C4,N.E4,N.G4,N.A4,N.G4,N.E4,N.D4,N.F4,N.A4,N.G4,N.F4,N.E4,N.D4,N.G4,N.B4,N.C5] },
-        { title: 'Cozy Rain', notes: [N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4,N.C5,N.B4,N.G4,N.E4,N.G4,N.A4,N.E4,N.D4,N.C4] },
-        { title: 'Sweet Berry', notes: [N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5] },
-        { title: 'Paper Plane', notes: [N.E5,N.D5,N.C5,N.E5,N.G5,N.F5,N.E5,N.D5,N.C5,N.B4,N.A4,N.C5,N.E5,N.D5,N.C5,N.G4] },
-        { title: 'Lemonade', notes: [N.G4,N.G4,N.E4,N.G4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4] },
-        { title: 'Vanilla Sky', notes: [N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.C5,N.D5,N.E5,N.C5,N.G4,N.A4,N.B4,N.C5,N.D5,N.G4] },
-        { title: 'Soft Breeze', notes: [N.A4,N.C5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.F4,N.A4,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4] },
-        { title: 'Golden Hour', notes: [N.G4,N.B4,N.D5,N.E5,N.D5,N.B4,N.G4,N.A4,N.C5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.D4] },
-        { title: 'Sugar Rush', notes: [N.C5,N.C5,N.D5,N.E5,N.E5,N.D5,N.C5,N.G4,N.A4,N.A4,N.G4,N.E4,N.F4,N.G4,N.E4,N.C4] },
-        { title: 'Candy Shop', notes: [N.E4,N.G4,N.A4,N.C5,N.A4,N.G4,N.E4,N.G4,N.F4,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.E4] },
-        { title: 'Velvet Night', notes: [N.E4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.F4,N.A4,N.D5,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4] },
-        { title: 'Little Steps', notes: [N.C4,N.D4,N.E4,N.F4,N.G4,N.A4,N.G4,N.F4,N.E4,N.F4,N.G4,N.A4,N.B4,N.C5,N.G4,N.C4] },
-        { title: 'Duck Pond', notes: [N.G4,N.E4,N.G4,N.E4,N.C5,N.A4,N.G4,N.F4,N.E4,N.D4,N.E4,N.F4,N.G4,N.E4,N.C4,N.G4] },
-        { title: 'Puppy Paws', notes: [N.A4,N.G4,N.F4,N.G4,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.F4,N.E4,N.D4,N.F4,N.A4,N.G4] },
-        { title: 'Ribbon Bow', notes: [N.E5,N.C5,N.D5,N.E5,N.F5,N.D5,N.E5,N.F5,N.G5,N.E5,N.D5,N.C5,N.B4,N.C5,N.D5,N.E5] },
-        { title: 'Sparkle Pop', notes: [N.G5,N.E5,N.C5,N.E5,N.F5,N.D5,N.B4,N.D5,N.E5,N.C5,N.A4,N.C5,N.D5,N.B4,N.G4,N.C5] },
-        { title: 'Peach Blossom', notes: [N.D4,N.F4,N.A4,N.C5,N.B4,N.G4,N.E4,N.G4,N.F4,N.A4,N.D5,N.C5,N.B4,N.A4,N.G4,N.F4] },
-        { title: 'Bubblegum', notes: [N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.G4,N.C4] },
-        { title: 'Evening Bell', notes: [N.E5,N.B4,N.G4,N.B4,N.C5,N.G4,N.E4,N.G4,N.A4,N.E4,N.C4,N.E4,N.D4,N.G4,N.B4,N.G4] },
-        { title: 'Cozy Blanket', notes: [N.F4,N.E4,N.D4,N.E4,N.F4,N.G4,N.A4,N.G4,N.F4,N.E4,N.D4,N.C4,N.D4,N.F4,N.A4,N.G4] },
-        { title: 'Music Box Joy', notes: [N.G5,N.F5,N.E5,N.D5,N.C5,N.D5,N.E5,N.G5,N.A5,N.G5,N.F5,N.E5,N.D5,N.C5,N.B4,N.C5] },
-        { title: 'Dreamer', notes: [N.A4,N.C5,N.G4,N.C5,N.F4,N.C5,N.E4,N.C5,N.D4,N.A4,N.G4,N.B4,N.C5,N.E5,N.D5,N.C5] },
-        { title: 'Forever Cute', notes: [N.C5,N.E5,N.D5,N.G5,N.F5,N.E5,N.D5,N.C5,N.A4,N.C5,N.B4,N.G4,N.A4,N.B4,N.C5,N.G4] },
-        { title: 'Best Wishes', notes: [N.G4,N.C5,N.E5,N.G5,N.E5,N.C5,N.F5,N.A5,N.G5,N.F5,N.E5,N.D5,N.C5,N.E5,N.G5,N.C5] }
+        {
+          title: "Can't Help Falling in Love",
+          bpm: 100,
+          notes: [
+            [N.C4,1],[N.G4,1],[N.C4,1],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.E4,1],[N.D4,1],[N.G3,1],
+            [N.A3,1],[N.B3,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,1.5],
+            [N.E4,0.5],[N.G4,0.5],[N.B4,0.5],[N.C5,1.5],[N.B4,0.5],[N.A4,0.5],[N.G4,0.5],[N.E4,1],[N.C4,1],[N.D4,1],
+            [N.G4,1],[N.C5,1.5],[N.B4,0.5],[N.A4,0.5],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,2]
+          ]
+        },
+        {
+          title: 'Happy Birthday',
+          bpm: 118,
+          notes: [
+            [N.G4,0.75],[N.G4,0.25],[N.A4,1],[N.G4,1],[N.C5,1],[N.B4,1.8],
+            [N.G4,0.75],[N.G4,0.25],[N.A4,1],[N.G4,1],[N.D5,1],[N.C5,1.8],
+            [N.G4,0.75],[N.G4,0.25],[N.G5,1],[N.E5,1],[N.C5,1],[N.B4,1],[N.A4,1.6],
+            [N.F5,0.75],[N.F5,0.25],[N.E5,1],[N.C5,1],[N.D5,1],[N.C5,2]
+          ]
+        },
+        {
+          title: 'Twinkle Twinkle Little Star',
+          bpm: 116,
+          notes: [
+            [N.C4,1],[N.C4,1],[N.G4,1],[N.G4,1],[N.A4,1],[N.A4,1],[N.G4,1.8],
+            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,1.8],
+            [N.G4,1],[N.G4,1],[N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1.8],
+            [N.G4,1],[N.G4,1],[N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1.8],
+            [N.C4,1],[N.C4,1],[N.G4,1],[N.G4,1],[N.A4,1],[N.A4,1],[N.G4,1.8],
+            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,2]
+          ]
+        },
+        {
+          title: 'You Are My Sunshine',
+          bpm: 115,
+          notes: [
+            [N.G4,0.5],[N.C4,0.5],[N.D4,0.5],[N.E4,1],[N.E4,1],[N.E4,0.5],[N.D4,0.5],[N.E4,0.5],[N.C4,1.5],
+            [N.C4,0.5],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.A4,1],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,1.5],
+            [N.C4,0.5],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.A4,1],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,1.2],
+            [N.C4,0.5],[N.D4,0.5],[N.E4,1],[N.F4,1],[N.D4,1],[N.E4,0.5],[N.D4,0.5],[N.C4,2]
+          ]
+        },
+        {
+          title: 'River Flows in You (Yiruma)',
+          bpm: 112,
+          notes: [
+            [N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.E4,0.5],[N.A4,0.5],[N.D4,0.5],
+            [N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.E4,0.5],[N.A4,0.5],[N.D4,0.5],
+            [N.A4,0.5],[N.B4,0.5],[N.Cs5,0.5],[N.D5,0.5],[N.E5,1],[N.D5,0.5],[N.Cs5,0.5],[N.B4,1],
+            [N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.E4,1],[N.D4,1.5]
+          ]
+        },
+        {
+          title: 'Für Elise (Beethoven)',
+          bpm: 116,
+          notes: [
+            [N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.B4,0.5],[N.D5,0.5],[N.C5,0.5],[N.A4,1.2],
+            [N.C4,0.5],[N.E4,0.5],[N.A4,0.5],[N.B4,1.2],
+            [N.E4,0.5],[N.Gs4,0.5],[N.B4,0.5],[N.C5,1.2],
+            [N.E4,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.B4,0.5],[N.D5,0.5],[N.C5,0.5],[N.A4,1.8]
+          ]
+        },
+        {
+          title: 'Ode to Joy (Beethoven)',
+          bpm: 122,
+          notes: [
+            [N.E4,1],[N.E4,1],[N.F4,1],[N.G4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],
+            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.E4,1.5],[N.D4,0.5],[N.D4,1.8],
+            [N.E4,1],[N.E4,1],[N.F4,1],[N.G4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],
+            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.D4,1.5],[N.C4,0.5],[N.C4,2]
+          ]
+        },
+        {
+          title: 'Canon in C (Pachelbel)',
+          bpm: 104,
+          notes: [
+            [N.E5,1],[N.D5,1],[N.C5,1],[N.B4,1],[N.A4,1],[N.G4,1],[N.A4,1],[N.B4,1],
+            [N.C5,0.5],[N.B4,0.5],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,0.5],[N.F4,0.5],[N.G4,0.5],
+            [N.E4,1],[N.G4,1],[N.C5,1],[N.E5,1],[N.D5,1.5],[N.C5,0.5],[N.C5,2]
+          ]
+        },
+        {
+          title: 'Kiss the Rain (Yiruma)',
+          bpm: 96,
+          notes: [
+            [N.G4,0.5],[N.C5,0.5],[N.D5,0.5],[N.E5,1],[N.D5,0.5],[N.C5,0.5],[N.A4,1],
+            [N.G4,0.5],[N.A4,0.5],[N.B4,0.5],[N.C5,1],[N.B4,0.5],[N.G4,1.2],
+            [N.F4,0.5],[N.A4,0.5],[N.C5,0.5],[N.E5,1],[N.D5,0.5],[N.C5,1],
+            [N.B4,0.5],[N.C5,0.5],[N.D5,1],[N.C5,2]
+          ]
+        },
+        {
+          title: 'My Heart Will Go On (Titanic)',
+          bpm: 98,
+          notes: [
+            [N.C4,1.5],[N.C4,0.5],[N.C4,1],[N.B3,1],[N.C4,1.5],[N.B3,0.5],[N.C4,1],[N.D4,1],[N.E4,1.5],[N.D4,1.5],
+            [N.C4,1.5],[N.C4,0.5],[N.C4,1],[N.B3,1],[N.C4,1.5],[N.G3,1.5],
+            [N.C4,1.5],[N.D4,1],[N.E4,1],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,2]
+          ]
+        },
+        {
+          title: 'A Thousand Years',
+          bpm: 96,
+          notes: [
+            [N.E4,0.75],[N.F4,0.75],[N.G4,1.5],[N.E4,0.75],[N.F4,0.75],[N.G4,1.5],
+            [N.G4,0.75],[N.A4,0.75],[N.B4,1],[N.C5,1],[N.B4,0.75],[N.G4,1.25],
+            [N.E4,0.75],[N.F4,0.75],[N.G4,1.25],[N.A4,0.75],[N.G4,1],[N.F4,1],[N.E4,1.8]
+          ]
+        },
+        {
+          title: 'Perfect (Ed Sheeran)',
+          bpm: 95,
+          notes: [
+            [N.E4,0.75],[N.G4,0.75],[N.C5,1.25],[N.B4,0.75],[N.A4,0.75],[N.G4,1.25],
+            [N.E4,0.75],[N.G4,0.75],[N.A4,1],[N.G4,0.75],[N.F4,0.75],[N.E4,1.5],
+            [N.C4,0.75],[N.D4,0.75],[N.E4,1],[N.G4,1],[N.A4,0.75],[N.G4,0.75],[N.E4,1],[N.D4,1],[N.C4,2]
+          ]
+        },
+        {
+          title: 'Lover (Taylor Swift)',
+          bpm: 102,
+          notes: [
+            [N.E4,1],[N.F4,1],[N.G4,1.5],[N.E4,0.5],[N.C4,1],[N.D4,1],[N.E4,1.5],
+            [N.E4,0.5],[N.A4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1.5],
+            [N.C4,0.5],[N.E4,1],[N.G4,1],[N.C5,1.5],[N.B4,0.5],[N.A4,1],[N.G4,1.8]
+          ]
+        },
+        {
+          title: 'Love Story (Taylor Swift)',
+          bpm: 118,
+          notes: [
+            [N.C5,0.5],[N.C5,0.5],[N.C5,0.5],[N.B4,0.5],[N.A4,0.5],[N.G4,1],[N.A4,0.5],[N.B4,1],
+            [N.C5,0.5],[N.C5,0.5],[N.C5,0.5],[N.B4,0.5],[N.A4,0.5],[N.G4,1.5],
+            [N.E4,0.5],[N.G4,0.5],[N.A4,0.5],[N.B4,0.5],[N.C5,1],[N.B4,0.5],[N.A4,0.5],[N.G4,1.8]
+          ]
+        },
+        {
+          title: 'Until I Found You',
+          bpm: 101,
+          notes: [
+            [N.G4,0.75],[N.A4,0.75],[N.B4,1],[N.C5,1],[N.B4,0.75],[N.A4,0.75],[N.G4,1.5],
+            [N.E4,0.75],[N.F4,0.75],[N.G4,1],[N.A4,1],[N.G4,0.75],[N.F4,0.75],[N.E4,1.5],
+            [N.C4,0.75],[N.D4,0.75],[N.E4,1],[N.G4,1],[N.F4,0.75],[N.E4,0.75],[N.D4,1],[N.C4,2]
+          ]
+        },
+        {
+          title: 'Brahms Lullaby',
+          bpm: 92,
+          notes: [
+            [N.E4,0.5],[N.E4,0.5],[N.G4,1.5],[N.E4,0.5],[N.E4,0.5],[N.G4,1.5],
+            [N.E4,0.5],[N.G4,0.5],[N.C5,1],[N.B4,1],[N.A4,0.5],[N.A4,0.5],[N.G4,1],
+            [N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.D4,1],[N.D4,0.5],[N.E4,0.5],[N.F4,1],
+            [N.D4,0.5],[N.F4,0.5],[N.B4,0.5],[N.A4,0.5],[N.G4,1],[N.B4,1],[N.C5,2]
+          ]
+        }
       ];
-      const playlist = [...SONG_BANK].sort(() => Math.random() - 0.5);
+
       let songIdx = 0;
       let melodyIdx = 0;
-      let score = 0, combo = 0, speed = 3.2, tiles = [], sparks = [], raf;
+      let score = 0, combo = 0, speed = 3.1, tiles = [], sparks = [], raf;
+      let spawnCooldown = 0;
 
-      function currentSong() { return playlist[songIdx % playlist.length]; }
+      function currentSong() { return SONG_BANK[songIdx % SONG_BANK.length]; }
 
       c.innerHTML = `<div class="flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-sm font-bold mb-1">
           <span>Score: <span id="pt-s">0</span></span>
           <span>Combo: <span id="pt-co">0</span>x</span>
-          <span class="text-[#ff5c93]">🎹 <span id="pt-song">${currentSong().title}</span> (${songIdx + 1}/${playlist.length})</span>
+          <span class="text-[#ff5c93]">🎹 <span id="pt-song">${currentSong().title}</span></span>
         </div>
-        <canvas id="pt-c" width="320" height="520" class="rounded-2xl border-[3px] border-[#4a3347] w-full max-w-[380px] flex-1 min-h-0 max-h-[82dvh] cursor-pointer shadow-lg"></canvas>`;
+        <div class="flex gap-1.5 mb-1.5 w-full max-w-[380px] overflow-x-auto pb-1 px-1 justify-start sm:justify-center">
+          ${SONG_BANK.map((_, i) => `<button class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#4a3347] ${i===0?'bg-[#ff85b3] text-white':'bg-white text-[#4a3347]'} pt-sel" data-si="${i}">${i+1}</button>`).join('')}
+        </div>
+        <canvas id="pt-c" width="320" height="520" class="rounded-2xl border-[3px] border-[#4a3347] w-full max-w-[380px] flex-1 min-h-0 max-h-[78dvh] cursor-pointer shadow-lg"></canvas>`;
       const cv = c.querySelector('#pt-c'), ctx = cv.getContext('2d');
       const cols = ['#ff6b9d', '#9b72f2', '#38bdf8', '#fbbf24'];
       const colsDark = ['#e04f80', '#7c4ee0', '#0284c7', '#d97706'];
-      let spawnTimer = 0;
+
+      c.querySelectorAll('.pt-sel').forEach(btn => {
+        btn.onclick = () => {
+          songIdx = Number(btn.dataset.si);
+          melodyIdx = 0;
+          tiles = [];
+          spawnCooldown = 0;
+          const ns = currentSong();
+          const label = c.querySelector('#pt-song');
+          if (label) label.textContent = ns.title;
+          c.querySelectorAll('.pt-sel').forEach((b, i) => {
+            b.className = `shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#4a3347] ${i===songIdx?'bg-[#ff85b3] text-white':'bg-white text-[#4a3347]'} pt-sel`;
+          });
+        };
+      });
 
       cv.addEventListener('pointerdown', e => {
         ensureAudio();
         const r = cv.getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * cv.width;
         const y = ((e.clientY - r.top) / r.height) * cv.height;
-        const hit = tiles.findIndex(t => !t.hit && x >= t.lane*80 && x <= (t.lane+1)*80 && y >= t.y - 20 && y <= t.y + 120);
+        const hit = tiles.findIndex(t => !t.hit && x >= t.lane*80 && x <= (t.lane+1)*80 && y >= t.y - 24 && y <= t.y + 124);
         if (hit >= 0) {
           const t = tiles[hit];
           t.hit = true;
           combo++; score += 10 * Math.min(4, 1 + Math.floor(combo / 5));
-          speed = Math.min(7.5, 3.2 + score * 0.008);
           const song = currentSong();
-          playTone(song.notes[melodyIdx], 0.3, 'triangle', 0.24);
-          melodyIdx++;
-          if (melodyIdx >= song.notes.length) {
-            melodyIdx = 0;
-            songIdx = (songIdx + 1) % playlist.length;
-            const ns = currentSong();
-            const label = c.querySelector('#pt-song');
-            if (label) label.textContent = `${ns.title} (${songIdx + 1}/${playlist.length})`;
-          }
+          const [freq, beats] = song.notes[t.noteIndex];
+          const durSec = Math.max(0.45, (60 / song.bpm) * beats * 1.45);
+          playPianoNote(freq, durSec);
+
           for (let i = 0; i < 8; i++) {
             sparks.push({ x: t.lane*80 + 40, y: t.y + 50, vx: (Math.random()-0.5)*7, vy: (Math.random()-0.5)*7, c: cols[t.lane], life: 1 });
           }
@@ -2531,11 +2636,16 @@
       });
 
       function loop() {
-        spawnTimer++;
-        if (spawnTimer > Math.max(20, 42 - score * 0.04)) {
-          spawnTimer = 0;
-          tiles.push({ lane: Math.floor(Math.random()*4), y: -110, hit: false });
+        const song = currentSong();
+        spawnCooldown--;
+        if (spawnCooldown <= 0) {
+          const [freq, beats] = song.notes[melodyIdx];
+          const framesForBeat = Math.round(((60 / song.bpm) * beats * 60) * 0.92);
+          spawnCooldown = Math.max(18, framesForBeat);
+          tiles.push({ lane: Math.floor(Math.random()*4), y: -110, hit: false, noteIndex: melodyIdx });
+          melodyIdx = (melodyIdx + 1) % song.notes.length;
         }
+
         const bg = ctx.createLinearGradient(0, 0, 0, 520);
         bg.addColorStop(0, '#2d1e3e'); bg.addColorStop(1, '#4f325c');
         ctx.fillStyle = bg; ctx.fillRect(0, 0, 320, 520);
