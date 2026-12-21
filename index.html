@@ -245,7 +245,7 @@
       </svg>
     </div>
 
-    <!-- Header & Secret Code Card (centered vertically so Duck & Puppy stay visible below) -->
+    <!-- Header & Secret Code Card -->
     <div id="lock-header" class="relative z-20 flex-1 flex flex-col items-center justify-center text-center pt-10 pb-2 px-4 transition-all duration-500">
       <h1 class="text-3xl sm:text-5xl font-extrabold text-[#4a3347] tracking-tight" style="font-family: Georgia, serif; text-shadow: 0 2px 0 rgba(255,255,255,0.85);">
         For the Birthday Duck
@@ -402,9 +402,7 @@
     let lastTouchEnd = 0;
     document.addEventListener('touchend', e => {
       const now = Date.now();
-      if (now - lastTouchEnd <= 320) {
-        e.preventDefault();
-      }
+      if (now - lastTouchEnd <= 320) e.preventDefault();
       lastTouchEnd = now;
     }, { passive: false });
     document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
@@ -413,26 +411,26 @@
     document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
 
     /*************************************************************************
-     * 1. ADORABLE KAWAII SPRITES & SPEECH BUBBLE HELPER (iOS TEXT-SAFE)
+     * 1. ADORABLE KAWAII SPRITES & SPEECH BUBBLE HELPER (SAFARI iOS SAFE)
      *************************************************************************/
     function drawSpeechBubble(ctx, cx, bottomY, text, color = '#4a3347', bg = '#fffdf9') {
       ctx.save();
-      ctx.font = '700 13px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
+      ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      const padX = 16;
+      const emojiRegex = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;
+      const padX = 18;
       const padY = 9;
-      const lineH = 18;
+      const lineH = 19;
       const maxBubbleW = 240;
 
-      // Wrap lines safely with extra width cushion for iOS emojis
       const words = String(text).split(' ');
       const lines = [];
       let curLine = '';
       for (const word of words) {
         const test = curLine ? curLine + ' ' + word : word;
-        if (ctx.measureText(test).width + padX * 2 + 12 > maxBubbleW && curLine) {
+        if (ctx.measureText(test.replace(emojiRegex, 'WWW')).width + padX * 2 > maxBubbleW && curLine) {
           lines.push(curLine);
           curLine = word;
         } else {
@@ -443,11 +441,11 @@
 
       let maxLineW = 0;
       for (const ln of lines) {
-        const lw = ctx.measureText(ln).width;
+        const lw = ctx.measureText(ln.replace(emojiRegex, 'WWW')).width;
         if (lw > maxLineW) maxLineW = lw;
       }
 
-      const w = Math.max(108, Math.ceil(maxLineW) + padX * 2 + 10);
+      const w = Math.max(120, Math.ceil(maxLineW) + padX * 2);
       const h = lines.length * lineH + padY * 2;
       const x = cx - w / 2;
       const y = bottomY - h;
@@ -458,7 +456,6 @@
       ctx.fillStyle = bg; ctx.strokeStyle = '#4a3347'; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill(); ctx.stroke();
 
-      // Tail pointer
       ctx.fillStyle = bg;
       ctx.beginPath(); ctx.moveTo(cx - 7, y + h - 1); ctx.lineTo(cx, y + h + 8); ctx.lineTo(cx + 7, y + h - 1); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(cx - 7, y + h - 1); ctx.lineTo(cx, y + h + 8); ctx.lineTo(cx + 7, y + h - 1); ctx.stroke();
@@ -671,7 +668,6 @@
       } catch (e) {}
     }
 
-    // Warm syahdu grand-piano / music-box tone for Piano Tiles
     function playPianoNote(freq, dur = 1.15) {
       if (!musicOn || !audioCtx || freq <= 0) return;
       try {
@@ -748,9 +744,7 @@
           if (!musicTimer) return;
           const [freq, beats] = t.seq[noteStep % t.seq.length];
           const durSec = (beats * beatMs) / 1000;
-          if (musicOn && audioCtx && freq > 0) {
-            playPianoNote(freq, durSec * 1.4);
-          }
+          if (musicOn && audioCtx && freq > 0) playPianoNote(freq, durSec * 1.4);
           noteStep++;
           musicTimer = setTimeout(playNext, beats * beatMs);
         };
@@ -1280,13 +1274,16 @@
       ctx.bezierCurveTo(x + 12, y - 58, x + 14, y - 46, x, y - 34);
       ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255,253,249,0.95)';
-      ctx.beginPath(); ctx.roundRect(x - 66, y + 54, 132, 24, 11); ctx.fill();
+      ctx.fillStyle = 'rgba(255,253,249,0.96)';
+      ctx.beginPath(); ctx.roundRect(x - 68, y + 54, 136, 24, 11); ctx.fill();
       ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#4a3347';
-      ctx.font = '700 12px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
+
+      ctx.font = '13px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('🏡 ' + s.name, x, y + 66);
+      ctx.fillText('🏡', x - 48, y + 66);
+      ctx.fillStyle = '#4a3347';
+      ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(s.name, x + 10, y + 66);
       ctx.restore();
     }
 
@@ -1330,7 +1327,7 @@
       ctx.beginPath(); ctx.roundRect(x - 58, y + 36, 116, 22, 10); ctx.fill();
       ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = '#4a3347';
-      ctx.font = '700 12px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(s.name, x, y + 48);
       ctx.restore();
@@ -1691,12 +1688,10 @@
       hctx.translate(houseOffset.x, houseOffset.y);
       hctx.scale(houseOffset.scale, houseOffset.scale);
 
-      // Room Base
       hctx.fillStyle = '#f2d9c2';
       hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 6;
       hctx.beginPath(); hctx.roundRect(0, 0, ROOM_W, ROOM_H, 24); hctx.fill(); hctx.stroke();
 
-      // Wallpaper top
       hctx.fillStyle = '#fff0f5';
       hctx.fillRect(10, 10, ROOM_W - 20, 128);
       hctx.fillStyle = '#ffd6e5';
@@ -1704,7 +1699,6 @@
       hctx.fillStyle = '#c88d5d';
       hctx.fillRect(10, 132, ROOM_W - 20, 12);
 
-      // Wooden floor planks
       for (let py = 144; py < ROOM_H - 12; py += 38) {
         hctx.fillStyle = ((py / 38) % 2 === 0) ? '#e8c49e' : '#dfba92';
         hctx.fillRect(10, py, ROOM_W - 20, 38);
@@ -1712,7 +1706,6 @@
         hctx.beginPath(); hctx.moveTo(10, py); hctx.lineTo(ROOM_W - 10, py); hctx.stroke();
       }
 
-      // Fairy String Lights
       hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 2.2;
       hctx.beginPath(); hctx.moveTo(16, 26); hctx.quadraticCurveTo(ROOM_W / 2, 68, ROOM_W - 16, 26); hctx.stroke();
       for (let i = 1; i <= 8; i++) {
@@ -1726,7 +1719,6 @@
         hctx.fillStyle = '#fff5b8'; hctx.beginPath(); hctx.arc(lx, ly + 4, 4.5, 0, Math.PI * 2); hctx.fill();
       }
 
-      // Heart Rug centered in portrait room
       hctx.save(); hctx.translate(ROOM_W / 2, ROOM_H / 2 + 12); hctx.scale(2.15, 2.0);
       hctx.fillStyle = '#ff9ebb'; hctx.strokeStyle = '#ff6b9d'; hctx.lineWidth = 2.5;
       hctx.beginPath();
@@ -1800,35 +1792,48 @@
         }
       }
 
-      // Labels for corners (Explicitly reset alignment & sizing for iOS)
+      // Labels for corners (Safari iOS safe: emoji & teks dipisah)
       hctx.save();
-      hctx.font = '700 12px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
-      hctx.textAlign = 'center';
-      hctx.textBaseline = 'middle';
       HOUSE_OBJECTS.forEach(o => {
         if (o.isDoor) return;
-        const label = o.icon + ' ' + o.shortLabel;
-        const tw = hctx.measureText(label).width;
-        const bw = Math.max(114, tw + 24);
-        hctx.fillStyle = 'rgba(255,253,249,0.94)';
-        hctx.beginPath(); hctx.roundRect(o.x - bw / 2, o.y + 52, bw, 24, 11); hctx.fill();
-        hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 1.8; hctx.stroke();
+        const bw = 128;
+        const bh = 26;
+        const bx = o.x - bw / 2;
+        const by = o.y + 52;
+
+        hctx.fillStyle = 'rgba(255,253,249,0.96)';
+        hctx.strokeStyle = '#4a3347';
+        hctx.lineWidth = 2;
+        hctx.beginPath();
+        hctx.roundRect(bx, by, bw, bh, 12);
+        hctx.fill();
+        hctx.stroke();
+
+        hctx.font = '14px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+        hctx.textAlign = 'center';
+        hctx.textBaseline = 'middle';
+        hctx.fillText(o.icon, bx + 18, by + bh / 2 + 1);
+
+        hctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         hctx.fillStyle = '#4a3347';
-        hctx.fillText(label, o.x, o.y + 64);
+        hctx.textAlign = 'center';
+        hctx.textBaseline = 'middle';
+        hctx.fillText(o.shortLabel, bx + bw / 2 + 10, by + bh / 2 + 0.5);
       });
       hctx.restore();
 
       // 6. Exit Door
       hctx.save();
       hctx.fillStyle = '#ff9ebb'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
-      hctx.beginPath(); hctx.roundRect(260 - 66, 770 - 19, 132, 38, 11); hctx.fill(); hctx.stroke();
-      hctx.fillStyle = '#4a3347';
-      hctx.font = '700 13px -apple-system, ui-rounded, Nunito, system-ui, sans-serif';
+      hctx.beginPath(); hctx.roundRect(260 - 68, 770 - 19, 136, 38, 11); hctx.fill(); hctx.stroke();
+      hctx.font = '15px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
       hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-      hctx.fillText('🚪 Exit to Park', 260, 770 + 1);
+      hctx.fillText('🚪', 260 - 44, 770 + 1);
+      hctx.fillStyle = '#4a3347';
+      hctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      hctx.fillText('Exit to Park', 260 + 10, 770 + 1);
       hctx.restore();
 
-      // Draw Characters
       if (hDog.y < hDuck.y) {
         drawKawaiiPuppy(hctx, hDog.x, hDog.y, 0.86, hDog.dir, houseTime, { walking: hDog.walking });
         drawKawaiiDuck(hctx, hDuck.x, hDuck.y, 0.9, hDuck.dir, houseTime, hDuck.walking, false);
@@ -2100,7 +2105,7 @@
       render();
     }
 
-    /* 4. SKY HOP */
+    /* 4. SKY HOP (AWAN LEBIH SEDIKIT, KATA CINTA TIAP 300m, KATA SEMANGAT SAAT KALAH) */
     function launchAdventure(c) {
       c.innerHTML = `<div class="flex gap-5 text-sm font-bold mb-1"><span>Height: <span id="sh-h">0</span>m</span><span>Best: <span id="sh-b">0</span>m</span></div>
         <div class="text-xs text-[#6e4e69] mb-1">Slide left/right to hop on the clouds! ☁️</div>
@@ -2119,25 +2124,40 @@
       let dir = 1;
       let plats = [];
       let puffs = [];
-      for (let i = 0; i < 8; i++) {
-        plats.push({ x: 30 + Math.random() * 220, y: 400 - i * 58, w: 74 });
+
+      // Awan lebih sedikit (5 awan) supaya lebih seru & menantang
+      function resetPlatforms() {
+        plats = [];
+        for (let i = 0; i < 5; i++) {
+          plats.push({ x: 25 + Math.random() * 215, y: 400 - i * 88, w: 72 });
+        }
       }
-      const MILESTONE_MSGS = [
-        'So proud of you! 🎉',
-        'Amazing jump, cutie! ✨',
-        'Keep going, superstar! 🌟',
-        'You are flying so high! 💕',
-        'Best Duck ever! 🦆💛'
+      resetPlatforms();
+
+      const LOVE_300_MSGS = [
+        'I love you to the moon & back! 🌙💕',
+        '300m higher, and my love for you keeps growing! 💛',
+        'Hebat banget sayang! You are my everything! ✨',
+        'Kamu terbang setinggi cintaku padamu! 🦆💗',
+        'Bangga banget sama Duck kesayanganku! 🌟'
       ];
-      function showMilestone(m) {
+      const ENCOURAGE_MSGS = [
+        'Gapapa jatuh sayang, coba lagi yuk! Semangat! 💪💕',
+        'Hampir banget! Kamu pasti bisa lebih tinggi kali ini! ✨',
+        'Ayo ulang lagi cinta, aku selalu dukung kamu! 🥺💛',
+        'Jangan menyerah ya Duck lucu! Kamu jago kok! 🌟',
+        'Semangat terus! Aku yakin habis ini rekor baru! 🎉'
+      ];
+
+      function showToast(text, isWin = true) {
         if (!toastEl) return;
-        const msg = MILESTONE_MSGS[Math.floor((m / 50 - 1) % MILESTONE_MSGS.length)];
-        toastEl.textContent = `Yay! ${m}m! ${msg}`;
+        toastEl.textContent = text;
         toastEl.style.opacity = '1';
-        playSFX('win');
+        if (isWin) playSFX('win');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { if (toastEl) toastEl.style.opacity = '0'; }, 2400);
+        toastTimer = setTimeout(() => { if (toastEl) toastEl.style.opacity = '0'; }, 2800);
       }
+
       function steer(clientX) {
         const r = cv.getBoundingClientRect();
         const nx = Math.max(24, Math.min(LW - 24, ((clientX - r.left) / r.width) * LW));
@@ -2177,12 +2197,12 @@
       function loop() {
         t += 0.06;
         px += (targetX - px) * 0.35;
-        vy += 0.42;
+        vy += 0.40;
         py += vy;
         if (vy > 0) {
           plats.forEach(p => {
             if (px > p.x - 10 && px < p.x + p.w + 10 && py > p.y - 24 && py < p.y + 8) {
-              vy = -10.8;
+              vy = -12.0; // Lompatan disesuaikan agar bisa sampai ke awan yang lebih sedikit
               spawnPuff(px, p.y + 4);
               playSFX('pop');
             }
@@ -2193,15 +2213,19 @@
           py = 210;
           score += Math.round(dy * 0.3);
           if (score > best) best = score;
-          const nextMilestone = Math.floor(score / 50) * 50;
-          if (nextMilestone >= 50 && nextMilestone > lastMilestone) {
+
+          // Kata cinta muncul tiap 300m dan kelipatannya (300, 600, 900, ...)
+          const nextMilestone = Math.floor(score / 300) * 300;
+          if (nextMilestone >= 300 && nextMilestone > lastMilestone) {
             lastMilestone = nextMilestone;
-            showMilestone(nextMilestone);
+            const msg = LOVE_300_MSGS[Math.floor((nextMilestone / 300 - 1) % LOVE_300_MSGS.length)];
+            showToast(`Yay! ${nextMilestone}m! ${msg}`, true);
           }
+
           plats.forEach(p => {
             p.y += dy;
             if (p.y > 460) {
-              p.y = -12;
+              p.y = -14;
               p.x = 20 + Math.random() * 226;
             }
           });
@@ -2209,7 +2233,11 @@
           c.querySelector('#sh-b').textContent = best;
         }
         if (py > 460) {
-          py = 300; vy = -11; score = 0; lastMilestone = 0; playSFX('sad');
+          py = 300; vy = -12.0; score = 0; lastMilestone = 0;
+          resetPlatforms();
+          playSFX('sad');
+          const enc = ENCOURAGE_MSGS[Math.floor(Math.random() * ENCOURAGE_MSGS.length)];
+          showToast(enc, false);
           c.querySelector('#sh-h').textContent = score;
         }
         const grad = ctx.createLinearGradient(0, 0, 0, LH);
@@ -2417,17 +2445,15 @@
       render();
     }
 
-    /* 10. PIANO TILES — FULL MELODY & ACCURATE RHYTHM (SYAHDU PIANO) */
+    /* 10. PIANO TILES — CONTINUOUS, SHUFFLED, SPEED UP & SWEET MESSAGES */
     function launchPianoTiles(c) {
       const SONG_BANK = [
         {
           title: "Can't Help Falling in Love",
-          bpm: 100,
+          bpm: 102,
           notes: [
             [N.C4,1],[N.G4,1],[N.C4,1],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.E4,1],[N.D4,1],[N.G3,1],
-            [N.A3,1],[N.B3,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,1.5],
-            [N.E4,0.5],[N.G4,0.5],[N.B4,0.5],[N.C5,1.5],[N.B4,0.5],[N.A4,0.5],[N.G4,0.5],[N.E4,1],[N.C4,1],[N.D4,1],
-            [N.G4,1],[N.C5,1.5],[N.B4,0.5],[N.A4,0.5],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,2]
+            [N.A3,1],[N.B3,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,1.5]
           ]
         },
         {
@@ -2441,178 +2467,140 @@
           ]
         },
         {
-          title: 'Twinkle Twinkle Little Star',
-          bpm: 116,
+          title: 'Twinkle Twinkle',
+          bpm: 118,
           notes: [
             [N.C4,1],[N.C4,1],[N.G4,1],[N.G4,1],[N.A4,1],[N.A4,1],[N.G4,1.8],
-            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,1.8],
-            [N.G4,1],[N.G4,1],[N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1.8],
-            [N.G4,1],[N.G4,1],[N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1.8],
-            [N.C4,1],[N.C4,1],[N.G4,1],[N.G4,1],[N.A4,1],[N.A4,1],[N.G4,1.8],
-            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,2]
+            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,1.8]
           ]
         },
         {
           title: 'You Are My Sunshine',
-          bpm: 115,
-          notes: [
-            [N.G4,0.5],[N.C4,0.5],[N.D4,0.5],[N.E4,1],[N.E4,1],[N.E4,0.5],[N.D4,0.5],[N.E4,0.5],[N.C4,1.5],
-            [N.C4,0.5],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.A4,1],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,1.5],
-            [N.C4,0.5],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.A4,1],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,1.2],
-            [N.C4,0.5],[N.D4,0.5],[N.E4,1],[N.F4,1],[N.D4,1],[N.E4,0.5],[N.D4,0.5],[N.C4,2]
-          ]
-        },
-        {
-          title: 'River Flows in You (Yiruma)',
-          bpm: 112,
-          notes: [
-            [N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.E4,0.5],[N.A4,0.5],[N.D4,0.5],
-            [N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.E4,0.5],[N.A4,0.5],[N.D4,0.5],
-            [N.A4,0.5],[N.B4,0.5],[N.Cs5,0.5],[N.D5,0.5],[N.E5,1],[N.D5,0.5],[N.Cs5,0.5],[N.B4,1],
-            [N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.E4,1],[N.D4,1.5]
-          ]
-        },
-        {
-          title: 'Für Elise (Beethoven)',
           bpm: 116,
           notes: [
-            [N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.B4,0.5],[N.D5,0.5],[N.C5,0.5],[N.A4,1.2],
-            [N.C4,0.5],[N.E4,0.5],[N.A4,0.5],[N.B4,1.2],
-            [N.E4,0.5],[N.Gs4,0.5],[N.B4,0.5],[N.C5,1.2],
-            [N.E4,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.B4,0.5],[N.D5,0.5],[N.C5,0.5],[N.A4,1.8]
+            [N.G4,0.5],[N.C4,0.5],[N.D4,0.5],[N.E4,1],[N.E4,1],[N.E4,0.5],[N.D4,0.5],[N.E4,0.5],[N.C4,1.5],
+            [N.C4,0.5],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.A4,1],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,1.5]
           ]
         },
         {
-          title: 'Ode to Joy (Beethoven)',
+          title: 'Ode to Joy',
           bpm: 122,
           notes: [
             [N.E4,1],[N.E4,1],[N.F4,1],[N.G4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],
-            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.E4,1.5],[N.D4,0.5],[N.D4,1.8],
-            [N.E4,1],[N.E4,1],[N.F4,1],[N.G4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],
-            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.D4,1.5],[N.C4,0.5],[N.C4,2]
+            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.E4,1.5],[N.D4,0.5],[N.D4,1.8]
           ]
         },
         {
-          title: 'Canon in C (Pachelbel)',
-          bpm: 104,
+          title: 'River Flows in You',
+          bpm: 114,
           notes: [
-            [N.E5,1],[N.D5,1],[N.C5,1],[N.B4,1],[N.A4,1],[N.G4,1],[N.A4,1],[N.B4,1],
-            [N.C5,0.5],[N.B4,0.5],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,0.5],[N.F4,0.5],[N.G4,0.5],
-            [N.E4,1],[N.G4,1],[N.C5,1],[N.E5,1],[N.D5,1.5],[N.C5,0.5],[N.C5,2]
+            [N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.E4,0.5],[N.A4,0.5],[N.D4,0.5],
+            [N.A4,0.5],[N.B4,0.5],[N.Cs5,0.5],[N.D5,0.5],[N.E5,1],[N.D5,0.5],[N.Cs5,0.5],[N.B4,1]
           ]
         },
         {
-          title: 'Kiss the Rain (Yiruma)',
-          bpm: 96,
-          notes: [
-            [N.G4,0.5],[N.C5,0.5],[N.D5,0.5],[N.E5,1],[N.D5,0.5],[N.C5,0.5],[N.A4,1],
-            [N.G4,0.5],[N.A4,0.5],[N.B4,0.5],[N.C5,1],[N.B4,0.5],[N.G4,1.2],
-            [N.F4,0.5],[N.A4,0.5],[N.C5,0.5],[N.E5,1],[N.D5,0.5],[N.C5,1],
-            [N.B4,0.5],[N.C5,0.5],[N.D5,1],[N.C5,2]
-          ]
-        },
-        {
-          title: 'My Heart Will Go On (Titanic)',
-          bpm: 98,
-          notes: [
-            [N.C4,1.5],[N.C4,0.5],[N.C4,1],[N.B3,1],[N.C4,1.5],[N.B3,0.5],[N.C4,1],[N.D4,1],[N.E4,1.5],[N.D4,1.5],
-            [N.C4,1.5],[N.C4,0.5],[N.C4,1],[N.B3,1],[N.C4,1.5],[N.G3,1.5],
-            [N.C4,1.5],[N.D4,1],[N.E4,1],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,2]
-          ]
-        },
-        {
-          title: 'A Thousand Years',
-          bpm: 96,
-          notes: [
-            [N.E4,0.75],[N.F4,0.75],[N.G4,1.5],[N.E4,0.75],[N.F4,0.75],[N.G4,1.5],
-            [N.G4,0.75],[N.A4,0.75],[N.B4,1],[N.C5,1],[N.B4,0.75],[N.G4,1.25],
-            [N.E4,0.75],[N.F4,0.75],[N.G4,1.25],[N.A4,0.75],[N.G4,1],[N.F4,1],[N.E4,1.8]
-          ]
-        },
-        {
-          title: 'Perfect (Ed Sheeran)',
-          bpm: 95,
-          notes: [
-            [N.E4,0.75],[N.G4,0.75],[N.C5,1.25],[N.B4,0.75],[N.A4,0.75],[N.G4,1.25],
-            [N.E4,0.75],[N.G4,0.75],[N.A4,1],[N.G4,0.75],[N.F4,0.75],[N.E4,1.5],
-            [N.C4,0.75],[N.D4,0.75],[N.E4,1],[N.G4,1],[N.A4,0.75],[N.G4,0.75],[N.E4,1],[N.D4,1],[N.C4,2]
-          ]
-        },
-        {
-          title: 'Lover (Taylor Swift)',
-          bpm: 102,
-          notes: [
-            [N.E4,1],[N.F4,1],[N.G4,1.5],[N.E4,0.5],[N.C4,1],[N.D4,1],[N.E4,1.5],
-            [N.E4,0.5],[N.A4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1.5],
-            [N.C4,0.5],[N.E4,1],[N.G4,1],[N.C5,1.5],[N.B4,0.5],[N.A4,1],[N.G4,1.8]
-          ]
-        },
-        {
-          title: 'Love Story (Taylor Swift)',
+          title: 'Für Elise',
           bpm: 118,
           notes: [
-            [N.C5,0.5],[N.C5,0.5],[N.C5,0.5],[N.B4,0.5],[N.A4,0.5],[N.G4,1],[N.A4,0.5],[N.B4,1],
-            [N.C5,0.5],[N.C5,0.5],[N.C5,0.5],[N.B4,0.5],[N.A4,0.5],[N.G4,1.5],
-            [N.E4,0.5],[N.G4,0.5],[N.A4,0.5],[N.B4,0.5],[N.C5,1],[N.B4,0.5],[N.A4,0.5],[N.G4,1.8]
+            [N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.B4,0.5],[N.D5,0.5],[N.C5,0.5],[N.A4,1.2],
+            [N.C4,0.5],[N.E4,0.5],[N.A4,0.5],[N.B4,1.2]
           ]
         },
         {
-          title: 'Until I Found You',
-          bpm: 101,
+          title: 'Canon in C',
+          bpm: 110,
           notes: [
-            [N.G4,0.75],[N.A4,0.75],[N.B4,1],[N.C5,1],[N.B4,0.75],[N.A4,0.75],[N.G4,1.5],
-            [N.E4,0.75],[N.F4,0.75],[N.G4,1],[N.A4,1],[N.G4,0.75],[N.F4,0.75],[N.E4,1.5],
-            [N.C4,0.75],[N.D4,0.75],[N.E4,1],[N.G4,1],[N.F4,0.75],[N.E4,0.75],[N.D4,1],[N.C4,2]
-          ]
-        },
-        {
-          title: 'Brahms Lullaby',
-          bpm: 92,
-          notes: [
-            [N.E4,0.5],[N.E4,0.5],[N.G4,1.5],[N.E4,0.5],[N.E4,0.5],[N.G4,1.5],
-            [N.E4,0.5],[N.G4,0.5],[N.C5,1],[N.B4,1],[N.A4,0.5],[N.A4,0.5],[N.G4,1],
-            [N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.D4,1],[N.D4,0.5],[N.E4,0.5],[N.F4,1],
-            [N.D4,0.5],[N.F4,0.5],[N.B4,0.5],[N.A4,0.5],[N.G4,1],[N.B4,1],[N.C5,2]
+            [N.E5,1],[N.D5,1],[N.C5,1],[N.B4,1],[N.A4,1],[N.G4,1],[N.A4,1],[N.B4,1],
+            [N.C5,1],[N.B4,1],[N.A4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.F4,1],[N.G4,1.5]
           ]
         }
       ];
 
+      const CHANGE_SONG_MSGS = [
+        'Lagu baru! Makin cepat nih, semangat sayang! 💕',
+        'Hebat banget! Lanjut lagu berikutnya yaa ✨',
+        'Jago banget sih Duck kesayangan! Makin seru 🔥',
+        'Yay! Ganti lagu, aku bangga banget sama kamu 💛',
+        'Keren! Jangan berhenti, fokus terus ya cinta! 🌟'
+      ];
+
+      const FAIL_MSGS = [
+        'Yah kelewat 3 not! Gapapa kok sayang, coba lagi yuk! 💪',
+        'Semangat terus cinta! Tadi udah bagus banget! 💕',
+        'Hampir aja! Tarik napas, ayo coba lagi dengan lagu baru 🎵',
+        'Gak apa-apa gagal sekali, aku selalu dukung kamu! 🥺💛',
+        'Yuk ulang lagi! Pasti lebih tinggi skornya kali ini! ✨'
+      ];
+
+      const MAX_MISS = 3;
+      let playlist = [];
       let songIdx = 0;
       let melodyIdx = 0;
-      let score = 0, combo = 0, speed = 3.1, tiles = [], sparks = [], raf;
+      let score = 0, combo = 0, missed = 0;
+      let speed = 3.2;
+      let tiles = [], sparks = [], raf = null;
       let spawnCooldown = 0;
+      let gameOver = false;
 
-      function currentSong() { return SONG_BANK[songIdx % SONG_BANK.length]; }
+      function shuffleSongs() {
+        playlist = [...SONG_BANK].sort(() => Math.random() - 0.5);
+        songIdx = 0;
+        melodyIdx = 0;
+      }
 
-      c.innerHTML = `<div class="flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-sm font-bold mb-1">
+      function currentSong() {
+        return playlist[songIdx % playlist.length];
+      }
+
+      shuffleSongs();
+
+      c.innerHTML = `
+        <div class="flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-xs sm:text-sm font-bold mb-1">
           <span>Score: <span id="pt-s">0</span></span>
           <span>Combo: <span id="pt-co">0</span>x</span>
-          <span class="text-[#ff5c93]">🎹 <span id="pt-song">${currentSong().title}</span></span>
+          <span>Miss: <span id="pt-miss">0</span>/${MAX_MISS}</span>
         </div>
-        <div class="flex gap-1.5 mb-1.5 w-full max-w-[380px] overflow-x-auto pb-1 px-1 justify-start sm:justify-center">
-          ${SONG_BANK.map((_, i) => `<button class="shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#4a3347] ${i===0?'bg-[#ff85b3] text-white':'bg-white text-[#4a3347]'} pt-sel" data-si="${i}">${i+1}</button>`).join('')}
-        </div>
-        <canvas id="pt-c" width="320" height="520" class="rounded-2xl border-[3px] border-[#4a3347] w-full max-w-[380px] flex-1 min-h-0 max-h-[78dvh] cursor-pointer shadow-lg"></canvas>`;
+        <div class="text-xs font-extrabold text-[#ff5c93] mb-0.5">🎹 <span id="pt-song">${currentSong().title}</span></div>
+        <div id="pt-msg" class="text-[11px] font-bold text-[#6e4e69] bg-[#ffe6f0] border border-[#4a3347] rounded-full px-3 py-0.5 mb-1.5 text-center min-h-[22px] flex items-center justify-center">Tap notnya sesuai irama, semangat! 💕</div>
+        <div class="relative w-full max-w-[380px] flex-1 min-h-0 max-h-[76dvh] flex justify-center">
+          <canvas id="pt-c" width="320" height="520" class="rounded-2xl border-[3px] border-[#4a3347] w-full h-full cursor-pointer shadow-lg"></canvas>
+          <div id="pt-over" class="hidden absolute inset-0 rounded-2xl bg-[#3a223b]/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center gap-3">
+            <div class="text-4xl">🥺💕</div>
+            <div id="pt-over-msg" class="text-sm sm:text-base font-bold text-white leading-relaxed"></div>
+            <div class="text-xs font-bold text-[#ffe066]">Skor Akhir: <span id="pt-final-s">0</span></div>
+            <button id="pt-retry" class="cozy-btn primary px-6 py-2 text-sm">Coba Lagi (Lagu Acak) 🎵</button>
+          </div>
+        </div>`;
+
       const cv = c.querySelector('#pt-c'), ctx = cv.getContext('2d');
+      const msgEl = c.querySelector('#pt-msg');
+      const overEl = c.querySelector('#pt-over');
       const cols = ['#ff6b9d', '#9b72f2', '#38bdf8', '#fbbf24'];
       const colsDark = ['#e04f80', '#7c4ee0', '#0284c7', '#d97706'];
 
-      c.querySelectorAll('.pt-sel').forEach(btn => {
-        btn.onclick = () => {
-          songIdx = Number(btn.dataset.si);
-          melodyIdx = 0;
-          tiles = [];
-          spawnCooldown = 0;
-          const ns = currentSong();
-          const label = c.querySelector('#pt-song');
-          if (label) label.textContent = ns.title;
-          c.querySelectorAll('.pt-sel').forEach((b, i) => {
-            b.className = `shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#4a3347] ${i===songIdx?'bg-[#ff85b3] text-white':'bg-white text-[#4a3347]'} pt-sel`;
-          });
-        };
-      });
+      function resetGame() {
+        shuffleSongs();
+        score = 0; combo = 0; missed = 0;
+        speed = 3.2;
+        tiles = []; sparks = [];
+        spawnCooldown = 0;
+        gameOver = false;
+        c.querySelector('#pt-s').textContent = '0';
+        c.querySelector('#pt-co').textContent = '0';
+        c.querySelector('#pt-miss').textContent = '0';
+        c.querySelector('#pt-song').textContent = currentSong().title;
+        if (msgEl) msgEl.textContent = 'Lagu baru diacak! Semangat mainnya sayang! 💕';
+        overEl.classList.add('hidden');
+      }
+
+      c.querySelector('#pt-retry').onclick = () => {
+        ensureAudio();
+        playSFX('pop');
+        resetGame();
+      };
 
       cv.addEventListener('pointerdown', e => {
+        if (gameOver) return;
         ensureAudio();
         const r = cv.getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * cv.width;
@@ -2621,11 +2609,14 @@
         if (hit >= 0) {
           const t = tiles[hit];
           t.hit = true;
-          combo++; score += 10 * Math.min(4, 1 + Math.floor(combo / 5));
+          combo++;
+          score += 10 * Math.min(4, 1 + Math.floor(combo / 5));
+          speed = Math.min(7.8, speed + 0.03);
+
           const song = currentSong();
-          const [freq, beats] = song.notes[t.noteIndex];
-          const durSec = Math.max(0.45, (60 / song.bpm) * beats * 1.45);
-          playPianoNote(freq, durSec);
+          const notePair = t.songNotes[t.noteIndex] || song.notes[0];
+          const durSec = Math.max(0.4, (60 / song.bpm) * notePair[1] * 1.4);
+          playPianoNote(notePair[0], durSec);
 
           for (let i = 0; i < 8; i++) {
             sparks.push({ x: t.lane*80 + 40, y: t.y + 50, vx: (Math.random()-0.5)*7, vy: (Math.random()-0.5)*7, c: cols[t.lane], life: 1 });
@@ -2635,15 +2626,43 @@
         }
       });
 
+      function triggerGameOver() {
+        gameOver = true;
+        playSFX('sad');
+        c.querySelector('#pt-over-msg').textContent = FAIL_MSGS[Math.floor(Math.random() * FAIL_MSGS.length)];
+        c.querySelector('#pt-final-s').textContent = score;
+        overEl.classList.remove('hidden');
+      }
+
       function loop() {
-        const song = currentSong();
-        spawnCooldown--;
-        if (spawnCooldown <= 0) {
-          const [freq, beats] = song.notes[melodyIdx];
-          const framesForBeat = Math.round(((60 / song.bpm) * beats * 60) * 0.92);
-          spawnCooldown = Math.max(18, framesForBeat);
-          tiles.push({ lane: Math.floor(Math.random()*4), y: -110, hit: false, noteIndex: melodyIdx });
-          melodyIdx = (melodyIdx + 1) % song.notes.length;
+        if (!gameOver) {
+          const song = currentSong();
+          spawnCooldown--;
+          if (spawnCooldown <= 0) {
+            const [, beats] = song.notes[melodyIdx];
+            const speedFactor = 3.2 / speed;
+            const framesForBeat = Math.round(((60 / song.bpm) * beats * 60) * 0.9 * speedFactor);
+            spawnCooldown = Math.max(15, framesForBeat);
+
+            tiles.push({
+              lane: Math.floor(Math.random() * 4),
+              y: -110,
+              hit: false,
+              noteIndex: melodyIdx,
+              songNotes: song.notes
+            });
+
+            melodyIdx++;
+            if (melodyIdx >= song.notes.length) {
+              melodyIdx = 0;
+              songIdx++;
+              if (songIdx >= playlist.length) shuffleSongs();
+              speed = Math.min(8.2, speed + 0.35);
+              c.querySelector('#pt-song').textContent = currentSong().title;
+              if (msgEl) msgEl.textContent = CHANGE_SONG_MSGS[Math.floor(Math.random() * CHANGE_SONG_MSGS.length)];
+              playSFX('win');
+            }
+          }
         }
 
         const bg = ctx.createLinearGradient(0, 0, 0, 520);
@@ -2662,7 +2681,7 @@
         ctx.beginPath(); ctx.moveTo(0, 438); ctx.lineTo(320, 438); ctx.stroke();
 
         tiles = tiles.filter(t => {
-          t.y += speed;
+          if (!gameOver) t.y += speed;
           if (!t.hit) {
             const x = t.lane*80 + 7, y = t.y, w = 66, h = 98;
             ctx.fillStyle = colsDark[t.lane];
@@ -2674,7 +2693,14 @@
             ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('♪', x + w/2, y + h/2 + 8);
           }
-          if (!t.hit && t.y > 520) { combo = 0; c.querySelector('#pt-co').textContent = combo; }
+          if (!gameOver && !t.hit && t.y > 520) {
+            combo = 0;
+            missed++;
+            c.querySelector('#pt-co').textContent = '0';
+            c.querySelector('#pt-miss').textContent = missed;
+            if (missed >= MAX_MISS) triggerGameOver();
+            return false;
+          }
           return t.y < 540;
         });
 
