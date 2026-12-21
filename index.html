@@ -32,6 +32,11 @@
       color: var(--ink);
       background: linear-gradient(180deg, #9d8ed6 0%, #cbb0e8 36%, #f5c6de 72%, #fde5ec 100%);
       overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    button, a, input, canvas {
+      touch-action: manipulation;
     }
 
     .cozy-card {
@@ -241,7 +246,7 @@
     </div>
 
     <!-- Header & Secret Code Card -->
-    <div id="lock-header" class="relative z-20 flex flex-col items-center text-center pt-5 sm:pt-8 px-4 transition-all duration-500">
+    <div id="lock-header" class="relative z-20 flex flex-col items-center text-center pt-10 sm:pt-14 px-4 transition-all duration-500">
       <h1 class="text-3xl sm:text-5xl font-extrabold text-[#4a3347] tracking-tight" style="font-family: Georgia, serif; text-shadow: 0 2px 0 rgba(255,255,255,0.85);">
         For the Birthday Duck
       </h1>
@@ -249,7 +254,7 @@
         Enter our secret code to start the adventure.
       </p>
 
-      <div id="pin-card" class="cozy-card mt-3 sm:mt-4 px-5 py-4 w-full max-w-[290px] flex flex-col items-center gap-3 transition-all duration-500">
+      <div id="pin-card" class="cozy-card mt-5 sm:mt-6 px-5 py-4 w-full max-w-[290px] flex flex-col items-center gap-3 transition-all duration-500">
         <div class="flex items-center justify-center gap-2.5">
           <div class="pin-box" id="pb-0"></div>
           <div class="pin-box" id="pb-1"></div>
@@ -290,8 +295,22 @@
   <!-- ==================== 2. RIVERSIDE PARK MAP (HOME) ==================== -->
   <div id="world-screen" class="hidden fixed inset-0 z-20 bg-[#73b874] overflow-hidden">
     <div class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
-      <div class="cozy-card px-4 py-1.5 pointer-events-auto flex items-center gap-2 text-xs sm:text-sm font-bold">
-        <span>🦆</span>
+      <div class="cozy-card px-3.5 py-1.5 pointer-events-auto flex items-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="inline-flex items-center justify-center w-6 h-6 shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 36 36" class="w-6 h-6 overflow-visible">
+            <ellipse cx="18" cy="22" rx="11" ry="9.5" fill="#fffdf7" stroke="#4a3347" stroke-width="2.2"/>
+            <ellipse cx="18" cy="14" rx="9.5" ry="8.5" fill="#fffdf7" stroke="#4a3347" stroke-width="2.2"/>
+            <ellipse cx="12.5" cy="16.5" rx="2.4" ry="1.4" fill="#ff9ebb" opacity="0.75"/>
+            <ellipse cx="23.5" cy="16.5" rx="2.4" ry="1.4" fill="#ff9ebb" opacity="0.75"/>
+            <circle cx="14.5" cy="13.5" r="1.8" fill="#4a3347"/>
+            <circle cx="21.5" cy="13.5" r="1.8" fill="#4a3347"/>
+            <circle cx="14" cy="12.8" r="0.65" fill="#ffffff"/>
+            <circle cx="21" cy="12.8" r="0.65" fill="#ffffff"/>
+            <ellipse cx="18" cy="16.8" rx="4" ry="2.4" fill="#ffca3a" stroke="#4a3347" stroke-width="1.8"/>
+            <path d="M13,7 L18,0 L23,7 Z" fill="#ff85b3" stroke="#4a3347" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="18" cy="0.5" r="2.2" fill="#ffe066" stroke="#4a3347" stroke-width="1.4"/>
+          </svg>
+        </span>
         <span>Birthday Park</span>
         <span class="text-[#6e4e69] font-semibold hidden sm:inline">•</span>
         <span id="song-label" class="hidden sm:inline text-[#6e4e69] font-semibold">🎵 Happy Birthday 🎂</span>
@@ -379,24 +398,59 @@
   </div>
 
   <script>
-    // Prevent iOS Safari double-tap zoom & pinch zoom
+    // Prevent iOS Safari double-tap zoom & pinch zoom on lock, home, and all games
     let lastTouchEnd = 0;
     document.addEventListener('touchend', e => {
       const now = Date.now();
-      if (now - lastTouchEnd <= 300) e.preventDefault();
+      if (now - lastTouchEnd <= 320) {
+        if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'CANVAS' || e.target.closest('button'))) {
+          // Allow button/canvas tap while blocking zoom
+        }
+        e.preventDefault();
+      }
       lastTouchEnd = now;
     }, { passive: false });
-    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('dblclick', e => {
+      e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gestureend', e => e.preventDefault(), { passive: false });
 
     /*************************************************************************
      * 1. ADORABLE KAWAII SPRITES & SPEECH BUBBLE HELPER
      *************************************************************************/
     function drawSpeechBubble(ctx, cx, bottomY, text, color = '#4a3347', bg = '#fffdf9') {
       ctx.save();
-      ctx.font = '700 14px ui-rounded, Nunito, system-ui, sans-serif';
+      ctx.font = '700 13.5px ui-rounded, Nunito, system-ui, sans-serif';
       const padX = 14;
-      const w = Math.max(92, ctx.measureText(text).width + padX * 2);
-      const h = 32;
+      const padY = 8;
+      const lineH = 19;
+      const maxBubbleW = 240;
+
+      // Wrap long lines so text always stays neatly inside the white bubble
+      const words = String(text).split(' ');
+      const lines = [];
+      let curLine = '';
+      for (const word of words) {
+        const test = curLine ? curLine + ' ' + word : word;
+        if (ctx.measureText(test).width + padX * 2 > maxBubbleW && curLine) {
+          lines.push(curLine);
+          curLine = word;
+        } else {
+          curLine = test;
+        }
+      }
+      if (curLine) lines.push(curLine);
+
+      let maxLineW = 0;
+      for (const ln of lines) {
+        const lw = ctx.measureText(ln).width;
+        if (lw > maxLineW) maxLineW = lw;
+      }
+
+      const w = Math.max(96, Math.ceil(maxLineW) + padX * 2);
+      const h = lines.length * lineH + padY * 2;
       const x = cx - w / 2;
       const y = bottomY - h;
 
@@ -411,7 +465,10 @@
       ctx.beginPath(); ctx.moveTo(cx - 7, y + h - 1); ctx.lineTo(cx, y + h + 8); ctx.lineTo(cx + 7, y + h - 1); ctx.stroke();
 
       ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(text, cx, y + h / 2 + 1);
+      const startTextY = y + padY + lineH / 2;
+      lines.forEach((ln, i) => {
+        ctx.fillText(ln, cx, startTextY + i * lineH);
+      });
       ctx.restore();
     }
 
@@ -930,30 +987,30 @@
     const cam = { x: 0, y: 0 };
 
     const PUPPY_TIPS = [
-      'You look so cute today! 🥺',
-      'I love you so much! 💕',
+      'You look so cute today!',
+      'I love you so much!',
       'My heart beats for you, Duck!',
-      'So lucky to have you! 💛',
+      'So lucky to have you!',
       'You are my favorite person!',
-      'Your smile is the cutest! ✨',
+      'Your smile is the cutest!',
       "Let's visit the Birthday House!",
       'Want to play Block Blast?',
       'Try Pet Pop, cutie!',
       'How about Sky Hop?',
-      'Happy Birthday, my sweet Duck! 🎂',
-      'You make every day feel sunny! ☀️',
-      'Sending you a big warm hug! 🤗',
-      'Do not forget to smile today~ 😊',
-      'I am always right beside you! 🐾',
-      'You are doing great, my love! 🌟',
-      'Want to play Piano Tiles for me? 🎹',
-      'Time for a cute game of Quick Math! ➕',
-      'Every moment with you is magical! 💖',
-      'You are sweeter than birthday cake! 🍰',
-      'My tail wags when I see you! 🐶',
-      'I hope all your wishes come true! 🌠',
-      'Thank you for being you! 💗',
-      'Let us make happy memories today! 🎉'
+      'Happy Birthday, my sweet Duck!',
+      'You make every day feel sunny!',
+      'Sending you a big warm hug!',
+      'Do not forget to smile today~',
+      'I am always right beside you!',
+      'You are doing great, my love!',
+      'Want to play Piano Tiles for me?',
+      'Time for a cute game of Quick Math!',
+      'Every moment with you is magical!',
+      'You are sweeter than birthday cake!',
+      'My tail wags when I see you!',
+      'I hope all your wishes come true!',
+      'Thank you for being you!',
+      'Let us make happy memories today!'
     ];
     let wanderTimer = 0, puppyBubbleText = '', puppyBubbleTimer = 0;
 
@@ -2349,6 +2406,30 @@
     /* 10. PIANO TILES — Piano Notes Only (Background Music Stopped) */
     function launchPianoTiles(c) {
       const SONG_BANK = [
+        { title: 'BLACKPINK - DDU-DU DDU-DU', notes: [N.E4,N.E4,N.G4,N.A4,N.E4,N.E4,N.G4,N.A4,N.E4,N.G4,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4,N.G4,N.E4] },
+        { title: 'BLACKPINK - How You Like That', notes: [N.A4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4] },
+        { title: 'BLACKPINK - Pink Venom', notes: [N.E4,N.G4,N.A4,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.B4,N.E5] },
+        { title: 'BLACKPINK - Lovesick Girls', notes: [N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.C5] },
+        { title: 'EXO - Love Shot', notes: [N.E4,N.G4,N.A4,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4] },
+        { title: 'EXO - Growl', notes: [N.A4,N.C5,N.D5,N.E5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5] },
+        { title: 'EXO - Monster', notes: [N.E4,N.E4,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.B4,N.A4,N.G4,N.E4,N.D4] },
+        { title: 'EXO - Tempo', notes: [N.G4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5] },
+        { title: 'GOT7 - Just Right', notes: [N.C5,N.D5,N.E5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.E5] },
+        { title: 'GOT7 - If You Do', notes: [N.A4,N.G4,N.E4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.E4,N.A4] },
+        { title: 'GOT7 - Hard Carry', notes: [N.E4,N.E4,N.G4,N.A4,N.B4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.B4,N.E5,N.B4] },
+        { title: 'GOT7 - Lullaby', notes: [N.G4,N.B4,N.D5,N.E5,N.D5,N.B4,N.A4,N.G4,N.A4,N.B4,N.D5,N.G5,N.E5,N.D5,N.B4,N.A4,N.G4,N.A4,N.B4,N.D5] },
+        { title: 'NewJeans - Super Shy', notes: [N.G4,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.D5,N.C5] },
+        { title: 'NewJeans - Ditto', notes: [N.E5,N.D5,N.B4,N.G4,N.A4,N.B4,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.E5,N.D5,N.B4,N.G4,N.A4,N.B4,N.G4] },
+        { title: 'NewJeans - Hype Boy', notes: [N.C5,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.E5,N.D5] },
+        { title: 'NewJeans - OMG', notes: [N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.E5,N.G5,N.A5,N.G5,N.E5,N.D5,N.C5,N.D5,N.E5,N.D5,N.C5] },
+        { title: 'NewJeans - Attention', notes: [N.A4,N.C5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4] },
+        { title: 'BTS - Dynamite', notes: [N.C5,N.E5,N.G5,N.G5,N.E5,N.D5,N.C5,N.D5,N.E5,N.G5,N.A5,N.G5,N.E5,N.D5,N.C5,N.C5,N.E5,N.G5,N.E5,N.D5] },
+        { title: 'BTS - Butter', notes: [N.E4,N.G4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.D5,N.C5,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5] },
+        { title: 'Taylor Swift - Lover', notes: [N.G4,N.B4,N.D5,N.G5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.C5,N.D5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4] },
+        { title: 'Taylor Swift - Shake It Off', notes: [N.E5,N.D5,N.C5,N.D5,N.E5,N.E5,N.E5,N.G4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.C5,N.D5,N.E5,N.C5] },
+        { title: 'Ed Sheeran - Shape of You', notes: [N.E4,N.G4,N.E4,N.A4,N.E4,N.G4,N.E4,N.D4,N.E4,N.G4,N.E4,N.A4,N.G4,N.E4,N.D4,N.C4,N.E4,N.G4,N.A4,N.G4] },
+        { title: 'Ed Sheeran - Perfect', notes: [N.G4,N.A4,N.B4,N.D5,N.C5,N.B4,N.A4,N.G4,N.E4,N.G4,N.A4,N.B4,N.C5,N.B4,N.A4,N.G4,N.D4,N.G4,N.A4,N.G4] },
+        { title: 'Cupid - FIFTY FIFTY', notes: [N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.C5] },
         { title: 'Happy Birthday', notes: [N.G4,N.G4,N.A4,N.G4,N.C5,N.B4,N.G4,N.G4,N.A4,N.G4,N.D5,N.C5,N.G4,N.G4,N.G5,N.E5,N.C5,N.B4,N.A4,N.F5,N.F5,N.E5,N.C5,N.D5,N.C5] },
         { title: 'Twinkle Twinkle', notes: [N.C4,N.C4,N.G4,N.G4,N.A4,N.A4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4,N.D4,N.C4,N.G4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4] },
         { title: 'Ode to Joy', notes: [N.E4,N.E4,N.F4,N.G4,N.G4,N.F4,N.E4,N.D4,N.C4,N.C4,N.D4,N.E4,N.E4,N.D4,N.D4,N.E4,N.E4,N.F4,N.G4,N.G4,N.F4,N.E4,N.D4] },
