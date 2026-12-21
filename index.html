@@ -19,6 +19,7 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     html, body {
@@ -30,6 +31,7 @@
       font-family: ui-rounded, 'Nunito', 'Quicksand', 'Segoe UI', system-ui, sans-serif;
       color: var(--ink);
       background: linear-gradient(180deg, #9d8ed6 0%, #cbb0e8 36%, #f5c6de 72%, #fde5ec 100%);
+      overscroll-behavior: none;
     }
 
     .cozy-card {
@@ -132,20 +134,6 @@
       animation: cloudDrift linear infinite;
     }
 
-    @keyframes floatUpSlow {
-      0% { transform: translateY(0) scale(0.9); opacity: 0; }
-      20% { opacity: 0.7; }
-      80% { opacity: 0.6; }
-      100% { transform: translateY(-220px) scale(1.1); opacity: 0; }
-    }
-    .floating-heart {
-      position: absolute;
-      bottom: -20px;
-      pointer-events: none;
-      animation: floatUpSlow linear infinite;
-    }
-
-    /* True floating dynamic analog joystick */
     #float-joy {
       position: fixed;
       width: 118px;
@@ -186,13 +174,16 @@
     }
     #screen-fade.show { opacity: 1; }
 
-    canvas { display: block; }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
 
     .cw-cell {
-      width: 38px;
-      height: 40px;
+      width: 42px;
+      height: 46px;
       text-align: center;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 800;
       text-transform: uppercase;
       border: 3px solid var(--ink);
@@ -212,7 +203,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
+      font-size: 32px;
       cursor: pointer;
       background: #e2d4fa;
       box-shadow: 0 4px 0 rgba(74, 51, 71, 0.25);
@@ -283,7 +274,7 @@
       </div>
     </div>
 
-    <!-- Pastel Hills, Grass & Stage Canvas for Duck and Puppy -->
+    <!-- Pastel Hills, Grass & Stage Canvas -->
     <div class="relative w-full h-[210px] shrink-0 overflow-hidden">
       <svg class="absolute inset-x-0 bottom-0 w-full h-[210px] pointer-events-none" viewBox="0 0 1200 210" preserveAspectRatio="none">
         <path d="M0,130 Q180,55 380,125 T780,115 T1200,125 L1200,210 L0,210 Z" fill="rgba(255,255,255,0.36)"/>
@@ -298,13 +289,12 @@
 
   <!-- ==================== 2. RIVERSIDE PARK MAP (HOME) ==================== -->
   <div id="world-screen" class="hidden fixed inset-0 z-20 bg-[#73b874] overflow-hidden">
-    <!-- Top HUD -->
     <div class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
       <div class="cozy-card px-4 py-1.5 pointer-events-auto flex items-center gap-2 text-xs sm:text-sm font-bold">
         <span>🦆</span>
         <span>Birthday Park</span>
         <span class="text-[#6e4e69] font-semibold hidden sm:inline">•</span>
-        <span id="song-label" class="hidden sm:inline text-[#6e4e69] font-semibold">🎵 Sunny Park</span>
+        <span id="song-label" class="hidden sm:inline text-[#6e4e69] font-semibold">🎵 Happy Birthday 🎂</span>
       </div>
       <div class="flex items-center gap-2 pointer-events-auto">
         <button onclick="toggleMusic()" class="cozy-btn lavender music-toggle-btn text-xs px-3 py-1.5">🔊 On</button>
@@ -318,7 +308,6 @@
 
     <canvas id="world-canvas" class="w-full h-full touch-none"></canvas>
 
-    <!-- Floating Interaction Badge -->
     <button id="booth-badge" onclick="tryEnterStation()"
       class="hidden fixed z-30 -translate-x-1/2 -translate-y-full bg-[#fffdf9] border-[3px] border-[#4a3347] rounded-xl px-3 py-1.5 shadow-[0_5px_0_rgba(74,51,71,0.22)] flex items-center gap-2 cursor-pointer active:translate-y-[-90%] transition-transform">
       <span class="bg-[#ffe6f0] border-2 border-[#4a3347] rounded-md px-1.5 py-0.5 text-[11px] font-extrabold text-[#4a3347]">E</span>
@@ -326,12 +315,10 @@
     </button>
   </div>
 
-  <!-- Floating Dynamic Analog Joystick (Shared by Park Map & Birthday House) -->
   <div id="float-joy"><div id="float-joy-knob"></div></div>
 
   <!-- ==================== 3. EXPLORABLE ROMANTIC BIRTHDAY HOUSE ==================== -->
   <div id="house-screen" class="hidden fixed inset-0 z-40 bg-[#4a3347] overflow-hidden">
-    <!-- Top HUD -->
     <div class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
       <div class="cozy-card px-4 py-1.5 pointer-events-auto flex items-center gap-2 text-xs sm:text-sm font-bold">
         <span>🏡</span>
@@ -351,14 +338,12 @@
 
     <canvas id="house-canvas" class="w-full h-full touch-none"></canvas>
 
-    <!-- Floating Interaction Badge inside House -->
     <button id="house-badge" onclick="tryHouseInteract()"
       class="hidden fixed z-30 -translate-x-1/2 -translate-y-full bg-[#fffdf9] border-[3px] border-[#4a3347] rounded-xl px-3 py-1.5 shadow-[0_5px_0_rgba(74,51,71,0.22)] flex items-center gap-2 cursor-pointer active:translate-y-[-90%] transition-transform">
       <span class="bg-[#ffe6f0] border-2 border-[#4a3347] rounded-md px-1.5 py-0.5 text-[11px] font-extrabold text-[#4a3347]">E</span>
       <span id="house-badge-text" class="text-xs sm:text-sm font-bold text-[#4a3347] whitespace-nowrap">Read</span>
     </button>
 
-    <!-- Romantic Corner Message Pop-up Card -->
     <div id="corner-card" class="hidden fixed inset-0 z-50 bg-[#3a223b]/55 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="cozy-card relative w-full max-w-md p-5 sm:p-6 bg-[#fffaf7] text-center space-y-3">
         <div id="cc-icon" class="text-4xl">💗</div>
@@ -373,10 +358,10 @@
     </div>
   </div>
 
-  <!-- ==================== 4. MINI-GAME MODAL ==================== -->
-  <div id="game-modal" class="hidden fixed inset-0 z-50 bg-[#3a223b]/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="cozy-card w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between gap-2 px-4 py-3 bg-[#ffe6f0] border-b-[3px] border-[#4a3347]">
+  <!-- ==================== 4. FULL-SCREEN MINI-GAME MODAL ==================== -->
+  <div id="game-modal" class="hidden fixed inset-0 z-50 bg-[#3a223b]/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+    <div class="cozy-card w-full h-[100dvh] sm:h-[92vh] sm:max-w-2xl rounded-none sm:rounded-[22px] border-0 sm:border-[3px] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 bg-[#ffe6f0] border-b-[3px] border-[#4a3347] shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <span id="gm-icon" class="text-2xl">🎮</span>
           <div class="min-w-0">
@@ -389,11 +374,20 @@
           <button onclick="closeGame()" class="cozy-btn primary text-xs px-3 py-1.5">Back to Park</button>
         </div>
       </div>
-      <div id="gm-body" class="p-3 sm:p-5 overflow-y-auto flex-1 flex flex-col items-center justify-center bg-[#fffaf7]"></div>
+      <div id="gm-body" class="p-2 sm:p-4 overflow-hidden flex-1 flex flex-col items-center justify-center bg-[#fffaf7] w-full h-full"></div>
     </div>
   </div>
 
   <script>
+    // Prevent iOS Safari double-tap zoom & pinch zoom
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', e => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+    document.addEventListener('gesturestart', e => e.preventDefault());
+
     /*************************************************************************
      * 1. ADORABLE KAWAII SPRITES & SPEECH BUBBLE HELPER
      *************************************************************************/
@@ -562,7 +556,7 @@
     }
 
     /*************************************************************************
-     * 2. WEB AUDIO API SYNTHESIZER (12 UNIQUE TRACKS)
+     * 2. WEB AUDIO API SYNTHESIZER (HAPPY BIRTHDAY AT HOME)
      *************************************************************************/
     let audioCtx = null;
     let musicOn = true;
@@ -576,7 +570,7 @@
     };
 
     const TRACKS = {
-      map:    { name: 'Sunny Park',         tempo: 250, wave: 'triangle', notes: [N.C4,N.E4,N.G4,N.C5,N.B4,N.G4,N.E4,N.G4,N.A4,N.F4,N.C4,N.F4,N.G4,N.B4,N.D5,N.G4] },
+      map:    { name: 'Happy Birthday 🎂', tempo: 320, wave: 'triangle', notes: [N.G4,N.G4,N.A4,N.G4,N.C5,N.B4,N._,N.G4,N.G4,N.A4,N.G4,N.D5,N.C5,N._,N.G4,N.G4,N.G5,N.E5,N.C5,N.B4,N.A4,N._,N.F5,N.F5,N.E5,N.C5,N.D5,N.C5,N._,N._] },
       house:  { name: 'Music Box Lullaby',  tempo: 340, wave: 'sine',     notes: [N.E5,N.G5,N.C5,N.E5,N.A4,N.C5,N.F5,N._,N.D5,N.F5,N.B4,N.D5,N.G4,N.B4,N.C5,N._] },
       game1:  { name: 'Starlight Dash',     tempo: 180, wave: 'triangle', notes: [N.C5,N.G4,N.E4,N.G4,N.F4,N.A4,N.C5,N.A4,N.G4,N.B4,N.D5,N.B4,N.C5,N.G4,N.E4,N.C4] },
       game2:  { name: 'Block Groove',       tempo: 175, wave: 'square',   notes: [N.E4,N.G4,N.A4,N.G4,N.C5,N.B4,N.A4,N.G4,N.F4,N.A4,N.C5,N.A4,N.G4,N.E4,N.D4,N.G4] },
@@ -598,7 +592,7 @@
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     }
 
-    function playTone(freq, dur = 0.14, type = 'triangle', vol = 0.05) {
+    function playTone(freq, dur = 0.14, type = 'triangle', vol = 0.16) {
       if (!musicOn || !audioCtx || freq <= 0) return;
       try {
         const osc = audioCtx.createOscillator();
@@ -618,14 +612,14 @@
       ensureAudio();
       if (!musicOn) return;
       if (kind === 'sad') {
-        playTone(300, 0.22, 'sawtooth', 0.05);
-        setTimeout(() => playTone(220, 0.34, 'sawtooth', 0.05), 160);
+        playTone(300, 0.22, 'sawtooth', 0.18);
+        setTimeout(() => playTone(220, 0.34, 'sawtooth', 0.18), 160);
       } else if (kind === 'win') {
-        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.07), i * 90));
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.22), i * 90));
       } else if (kind === 'pop') {
-        playTone(660, 0.08, 'sine', 0.06);
+        playTone(660, 0.08, 'sine', 0.20);
       } else if (kind === 'tap') {
-        playTone(460, 0.05, 'triangle', 0.045);
+        playTone(460, 0.05, 'triangle', 0.16);
       }
     }
 
@@ -641,7 +635,7 @@
       musicTimer = setInterval(() => {
         if (!musicOn || !audioCtx) return;
         const f = t.notes[noteStep % t.notes.length];
-        if (f > 0) playTone(f, isMusicBox ? 0.55 : (t.tempo / 1000) * 0.85, t.wave, isMusicBox ? 0.045 : 0.03);
+        if (f > 0) playTone(f, isMusicBox ? 0.55 : (t.tempo / 1000) * 0.85, t.wave, isMusicBox ? 0.16 : 0.12);
         noteStep++;
       }, t.tempo);
     }
@@ -698,11 +692,17 @@
     const lctx = lockCanvas.getContext('2d');
 
     function resizeLockStage() {
-      lockCanvas.width = window.innerWidth;
-      lockCanvas.height = 210;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = window.innerWidth;
+      const vh = 210;
+      lockCanvas.style.width = vw + 'px';
+      lockCanvas.style.height = vh + 'px';
+      lockCanvas.width = Math.round(vw * dpr);
+      lockCanvas.height = Math.round(vh * dpr);
+      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (lockMode !== 'reunion') {
-        const cx = lockCanvas.width / 2;
-        const spread = Math.min(130, lockCanvas.width * 0.25);
+        const cx = vw / 2;
+        const spread = Math.min(130, vw * 0.25);
         duckStageX = cx - spread;
         dogStageX = cx + spread;
       }
@@ -727,7 +727,7 @@
     function animateLockStage() {
       if (document.getElementById('lock-screen').classList.contains('hidden')) return;
       lockTime += 0.04;
-      const w = lockCanvas.width, h = lockCanvas.height;
+      const w = window.innerWidth, h = 210;
       lctx.clearRect(0, 0, w, h);
 
       const cx = w / 2, baseY = 148;
@@ -849,7 +849,7 @@
     }
 
     /*************************************************************************
-     * 4. LIVELY RIVERSIDE PARK MAP + BIRTHDAY HOUSE
+     * 4. LIVELY RIVERSIDE PARK MAP (HD DPR-SCALED)
      *************************************************************************/
     const WORLD_W = 1920;
     const WORLD_H = 1360;
@@ -879,17 +879,13 @@
     ];
     let wanderTimer = 0, puppyBubbleText = '', puppyBubbleTimer = 0;
 
-    // 10 Mini-Game Booths + 1 Cozy Birthday House (id: 'house')
     const STATIONS = [
       { id: 'house', name: 'Birthday House', icon: '🏡', x: 880,  y: 445, isHouse: true },
-      { id: 1,  name: 'Star Catcher',  icon: '⭐', x: 350,  y: 260, stripe: '#9e7ce8' },
       { id: 2,  name: 'Block Blast',   icon: '🧱', x: 740,  y: 215, stripe: '#43a06d' },
       { id: 3,  name: 'Crossword',     icon: '📝', x: 1120, y: 245, stripe: '#ff7aa2' },
-      { id: 4,  name: 'Adventure',     icon: '🗝️', x: 1410, y: 400, stripe: '#f2b84b' },
+      { id: 4,  name: 'Sky Hop',       icon: '🐥', x: 1410, y: 400, stripe: '#f2b84b' },
       { id: 5,  name: 'Memory Match',  icon: '🃏', x: 330,  y: 590, stripe: '#56a3e6' },
-      { id: 6,  name: 'Whack-a-Duck',  icon: '🦆', x: 1390, y: 745, stripe: '#f2b84b' },
-      { id: 7,  name: 'Snake Duck',    icon: '🍓', x: 365,  y: 945, stripe: '#43a06d' },
-      { id: 8,  name: 'Bubble Pop',    icon: '🫧', x: 740,  y: 1055,stripe: '#4cb8c4' },
+      { id: 6,  name: 'Pet Pop',       icon: '🐾', x: 1390, y: 745, stripe: '#f2b84b' },
       { id: 9,  name: 'Quick Math',    icon: '➕', x: 1115, y: 1040,stripe: '#ff7aa2' },
       { id: 10, name: 'Piano Tiles',   icon: '🎹', x: 1410, y: 1090,stripe: '#9e7ce8' }
     ];
@@ -924,8 +920,14 @@
     }));
 
     function resizeWorld() {
-      worldCanvas.width = window.innerWidth;
-      worldCanvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      worldCanvas.style.width = vw + 'px';
+      worldCanvas.style.height = vh + 'px';
+      worldCanvas.width = Math.round(vw * dpr);
+      worldCanvas.height = Math.round(vh * dpr);
+      wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeWorld);
 
@@ -1012,10 +1014,11 @@
         dog.dir = ddx >= 0 ? 1 : -1; dog.walking = true;
       } else { dog.walking = false; }
 
-      const targetX = duck.x - worldCanvas.width / 2;
-      const targetY = duck.y - worldCanvas.height / 2;
-      const maxX = Math.max(0, WORLD_W - worldCanvas.width);
-      const maxY = Math.max(0, WORLD_H - worldCanvas.height);
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const targetX = duck.x - vw / 2;
+      const targetY = duck.y - vh / 2;
+      const maxX = Math.max(0, WORLD_W - vw);
+      const maxY = Math.max(0, WORLD_H - vh);
       cam.x += (Math.max(0, Math.min(maxX, targetX)) - cam.x) * 0.14;
       cam.y += (Math.max(0, Math.min(maxY, targetY)) - cam.y) * 0.14;
 
@@ -1095,25 +1098,20 @@
         ctx.beginPath(); ctx.arc(x, y + 6, 86, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Chimney
       ctx.fillStyle = '#d9a1b5'; ctx.strokeStyle = '#4a3347'; ctx.lineWidth = 2.8;
       ctx.beginPath(); ctx.roundRect(x + 28, y - 74, 20, 32, 4); ctx.fill(); ctx.stroke();
 
-      // Cottage Walls
       ctx.fillStyle = '#fff5f7';
       ctx.beginPath(); ctx.roundRect(x - 62, y - 24, 124, 68, 12); ctx.fill(); ctx.stroke();
 
-      // Welcome Mat
       ctx.fillStyle = '#ffb3c6';
       ctx.beginPath(); ctx.roundRect(x - 20, y + 42, 40, 12, 4); ctx.fill(); ctx.stroke();
 
-      // Door
       ctx.fillStyle = '#e5a3b9';
       ctx.beginPath(); ctx.roundRect(x - 16, y + 6, 32, 38, [14, 14, 2, 2]); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffe066';
       ctx.beginPath(); ctx.arc(x + 8, y + 26, 3.2, 0, Math.PI * 2); ctx.fill();
 
-      // Glowing Windows
       const winGlow = 'rgba(255, 232, 130, 0.92)';
       [-39, 39].forEach(wx => {
         ctx.fillStyle = winGlow;
@@ -1122,7 +1120,6 @@
         ctx.beginPath(); ctx.moveTo(x + wx - 12, y + 9); ctx.lineTo(x + wx + 12, y + 9); ctx.stroke();
       });
 
-      // Pastel Roof
       ctx.fillStyle = '#ff85b3';
       ctx.beginPath();
       ctx.moveTo(x - 76, y - 16);
@@ -1131,7 +1128,6 @@
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // Heart Roof Emblem
       ctx.fillStyle = '#fff5f7';
       ctx.beginPath();
       ctx.moveTo(x, y - 34);
@@ -1139,7 +1135,6 @@
       ctx.bezierCurveTo(x + 12, y - 58, x + 14, y - 46, x, y - 34);
       ctx.fill(); ctx.stroke();
 
-      // Nameplate
       ctx.fillStyle = 'rgba(255,253,249,0.95)';
       ctx.beginPath(); ctx.roundRect(x - 64, y + 54, 128, 22, 10); ctx.fill();
       ctx.lineWidth = 2; ctx.stroke();
@@ -1196,7 +1191,7 @@
     }
 
     function drawWorld() {
-      const w = worldCanvas.width, h = worldCanvas.height;
+      const w = window.innerWidth, h = window.innerHeight;
       wctx.fillStyle = '#73b874';
       wctx.fillRect(0, 0, w, h);
 
@@ -1329,7 +1324,7 @@
     }
 
     /*************************************************************************
-     * 5. EXPLORABLE ROMANTIC BIRTHDAY HOUSE (COUPLE'S INDOOR ROOM)
+     * 5. EXPLORABLE ROMANTIC BIRTHDAY HOUSE (HD DPR-SCALED)
      *************************************************************************/
     const houseCanvas = document.getElementById('house-canvas');
     const hctx = houseCanvas.getContext('2d');
@@ -1354,63 +1349,12 @@
     ];
 
     const HOUSE_OBJECTS = [
-      {
-        id: 'sofa',
-        x: 165, y: 315, r: 78,
-        label: 'Read: Favorite Moments',
-        icon: '🛋️',
-        tag: 'Our Favorite Moments',
-        title: 'Every Laugh With You',
-        body: "From our silly jokes to late-night chats that never feel long enough, being with you is my favorite place in the world.\n\nEven doing nothing at all feels like the best memory when you are right next to me.",
-        foot: '— Always laughing together 💛'
-      },
-      {
-        id: 'photos',
-        x: 225, y: 125, r: 78,
-        label: 'Read: About Us',
-        icon: '🖼️',
-        tag: 'About Us',
-        title: 'So Lucky to Have You',
-        body: "You make every ordinary day feel warmer, brighter, and full of love. Thank you for choosing me, for being patient, and for holding my hand through every little moment.\n\nI am so proud to call you mine.",
-        foot: '— Duck & Puppy forever 🦆💗🐶'
-      },
-      {
-        id: 'cake',
-        x: 430, y: 130, r: 80,
-        label: 'Read: Next Year Wishes',
-        icon: '🎂',
-        tag: 'Wishes for Next Year',
-        title: 'Happy Birthday, My Love!',
-        body: "In your new year, I wish you good health, calm days, big smiles, and every dream in your heart coming true.\n\nMay this next chapter be your happiest one yet—with lots of sweet cake and me cheering for you right beside you!",
-        foot: '— Make a big wish! ✨'
-      },
-      {
-        id: 'window',
-        x: 660, y: 125, r: 78,
-        label: 'Read: Our Promise',
-        icon: '🌙',
-        tag: 'Our Promise & Future',
-        title: 'Under the Same Sky',
-        body: "No matter how busy life gets, I promise to always listen, always support your dreams, and always be your safe place.\n\nHere is to many more birthdays, adventures, and cozy evenings together—hand in hand.",
-        foot: '— Today, tomorrow, always 🌙'
-      },
-      {
-        id: 'books',
-        x: 695, y: 315, r: 78,
-        label: 'Read: Why I Love You',
-        icon: '📚',
-        tag: 'Little Things I Love',
-        title: '1000 Reasons & More',
-        body: "• The way your smile lights up the whole room.\n• How kind and gentle your heart is.\n• Your cute laugh when something is funny.\n• Simply because you are YOU.",
-        foot: '— I love you so much 💕'
-      },
-      {
-        id: 'door',
-        x: ROOM_W / 2, y: ROOM_H - 36, r: 78,
-        label: 'Back to Park',
-        icon: '🚪',
-        isDoor: true
-      }
+      { id: 'sofa', x: 165, y: 315, r: 78, label: 'Read: Favorite Moments', icon: '🛋️', tag: 'Our Favorite Moments', title: 'Every Laugh With You', body: "From our silly jokes to late-night chats that never feel long enough, being with you is my favorite place in the world.\n\nEven doing nothing at all feels like the best memory when you are right next to me.", foot: '— Always laughing together 💛' },
+      { id: 'photos', x: 225, y: 125, r: 78, label: 'Read: About Us', icon: '🖼️', tag: 'About Us', title: 'So Lucky to Have You', body: "You make every ordinary day feel warmer, brighter, and full of love. Thank you for choosing me, for being patient, and for holding my hand through every little moment.\n\nI am so proud to call you mine.", foot: '— Duck & Puppy forever 🦆💗🐶' },
+      { id: 'cake', x: 430, y: 130, r: 80, label: 'Read: Next Year Wishes', icon: '🎂', tag: 'Wishes for Next Year', title: 'Happy Birthday, My Love!', body: "In your new year, I wish you good health, calm days, big smiles, and every dream in your heart coming true.\n\nMay this next chapter be your happiest one yet—with lots of sweet cake and me cheering for you right beside you!", foot: '— Make a big wish! ✨' },
+      { id: 'window', x: 660, y: 125, r: 78, label: 'Read: Our Promise', icon: '🌙', tag: 'Our Promise & Future', title: 'Under the Same Sky', body: "No matter how busy life gets, I promise to always listen, always support your dreams, and always be your safe place.\n\nHere is to many more birthdays, adventures, and cozy evenings together—hand in hand.", foot: '— Today, tomorrow, always 🌙' },
+      { id: 'books', x: 695, y: 315, r: 78, label: 'Read: Why I Love You', icon: '📚', tag: 'Little Things I Love', title: '1000 Reasons & More', body: "• The way your smile lights up the whole room.\n• How kind and gentle your heart is.\n• Your cute laugh when something is funny.\n• Simply because you are YOU.", foot: '— I love you so much 💕' },
+      { id: 'door', x: ROOM_W / 2, y: ROOM_H - 36, r: 78, label: 'Back to Park', icon: '🚪', isDoor: true }
     ];
 
     const houseHearts = Array.from({ length: 14 }, (_, i) => ({
@@ -1421,17 +1365,23 @@
     }));
 
     function resizeHouse() {
-      houseCanvas.width = window.innerWidth;
-      houseCanvas.height = window.innerHeight;
-      const sx = (houseCanvas.width - 20) / ROOM_W;
-      const sy = (houseCanvas.height - 90) / ROOM_H;
-      houseOffset.scale = Math.min(1.08, Math.max(0.42, Math.min(sx, sy)));
-      houseOffset.x = (houseCanvas.width - ROOM_W * houseOffset.scale) / 2;
-      houseOffset.y = (houseCanvas.height - ROOM_H * houseOffset.scale) / 2 + 18;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      houseCanvas.style.width = vw + 'px';
+      houseCanvas.style.height = vh + 'px';
+      houseCanvas.width = Math.round(vw * dpr);
+      houseCanvas.height = Math.round(vh * dpr);
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const sx = (vw - 8) / ROOM_W;
+      const sy = (vh - 76) / ROOM_H;
+      houseOffset.scale = Math.min(1.12, Math.max(0.4, Math.min(sx, sy)));
+      houseOffset.x = (vw - ROOM_W * houseOffset.scale) / 2;
+      houseOffset.y = (vh - ROOM_H * houseOffset.scale) / 2 + 16;
     }
     window.addEventListener('resize', () => { if (houseActive) resizeHouse(); });
 
-    // Attach floating analog joystick to House canvas too
     houseCanvas.addEventListener('pointerdown', e => {
       if (!houseActive || !document.getElementById('corner-card').classList.contains('hidden')) return;
       ensureAudio();
@@ -1587,7 +1537,7 @@
     }
 
     function drawHouseRoom() {
-      const w = houseCanvas.width, h = houseCanvas.height;
+      const w = window.innerWidth, h = window.innerHeight;
       hctx.fillStyle = '#3d283b';
       hctx.fillRect(0, 0, w, h);
 
@@ -1595,23 +1545,17 @@
       hctx.translate(houseOffset.x, houseOffset.y);
       hctx.scale(houseOffset.scale, houseOffset.scale);
 
-      // Room Outer Border
       hctx.fillStyle = '#f2d9c2';
       hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 6;
       hctx.beginPath(); hctx.roundRect(0, 0, ROOM_W, ROOM_H, 24); hctx.fill(); hctx.stroke();
 
-      // Cream Wallpaper (top strip)
       hctx.fillStyle = '#fff0f5';
       hctx.fillRect(10, 10, ROOM_W - 20, 118);
       hctx.fillStyle = '#ffd6e5';
-      for (let sx = 28; sx < ROOM_W - 28; sx += 44) {
-        hctx.fillRect(sx, 10, 14, 118);
-      }
-      // Baseboard
+      for (let sx = 28; sx < ROOM_W - 28; sx += 44) hctx.fillRect(sx, 10, 14, 118);
       hctx.fillStyle = '#c88d5d';
       hctx.fillRect(10, 122, ROOM_W - 20, 12);
 
-      // Warm Wooden Floor Planks
       for (let py = 134; py < ROOM_H - 12; py += 38) {
         hctx.fillStyle = ((py / 38) % 2 === 0) ? '#e8c49e' : '#dfba92';
         hctx.fillRect(10, py, ROOM_W - 20, 38);
@@ -1619,7 +1563,6 @@
         hctx.beginPath(); hctx.moveTo(10, py); hctx.lineTo(ROOM_W - 10, py); hctx.stroke();
       }
 
-      // Soft Glowing String Lights across the top wall
       hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 2.2;
       hctx.beginPath(); hctx.moveTo(20, 30); hctx.quadraticCurveTo(ROOM_W / 2, 74, ROOM_W - 20, 30); hctx.stroke();
       for (let i = 1; i <= 11; i++) {
@@ -1633,7 +1576,6 @@
         hctx.fillStyle = '#fff5b8'; hctx.beginPath(); hctx.arc(lx, ly + 4, 5, 0, Math.PI * 2); hctx.fill();
       }
 
-      // Big Cozy Heart-Shaped Rug in the Center
       hctx.save(); hctx.translate(ROOM_W / 2, ROOM_H / 2 + 28); hctx.scale(2.4, 1.9);
       hctx.fillStyle = '#ff9ebb'; hctx.strokeStyle = '#ff6b9d'; hctx.lineWidth = 2.5;
       hctx.beginPath();
@@ -1650,13 +1592,12 @@
       hctx.fill();
       hctx.restore();
 
-      // Draw Highlight Glow under nearby interactive corner
       if (nearHouseObj) {
         hctx.fillStyle = 'rgba(255, 245, 157, 0.45)';
         hctx.beginPath(); hctx.arc(nearHouseObj.x, nearHouseObj.y, 68, 0, Math.PI * 2); hctx.fill();
       }
 
-      // 1. Cozy Sofa (left)
+      // Sofa
       hctx.fillStyle = '#ff85b3'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
       hctx.beginPath(); hctx.roundRect(78, 260, 92, 118, 18); hctx.fill(); hctx.stroke();
       hctx.fillStyle = '#ffabc9';
@@ -1666,7 +1607,7 @@
       hctx.fillStyle = '#fffdf9';
       hctx.beginPath(); hctx.roundRect(112, 326, 30, 26, 8); hctx.fill(); hctx.stroke();
 
-      // 2. Photo Wall (top-left)
+      // Photo Wall
       const frames = [{ x: 160, y: 42, c: '#ffe0ec', e: '🦆' }, { x: 215, y: 36, c: '#e2d4fa', e: '💗' }, { x: 266, y: 44, c: '#fff5c2', e: '🐶' }];
       frames.forEach(f => {
         hctx.fillStyle = '#fffdf9'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 2.6;
@@ -1676,7 +1617,7 @@
         hctx.fillText(f.e, f.x + 22, f.y + 23);
       });
 
-      // 3. Birthday Cake Table (top-center)
+      // Cake Table
       hctx.fillStyle = '#b57b4a'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
       hctx.beginPath(); hctx.roundRect(365, 118, 130, 62, 16); hctx.fill(); hctx.stroke();
       hctx.fillStyle = '#fffdf9';
@@ -1684,7 +1625,7 @@
       hctx.font = '38px sans-serif'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
       hctx.fillText('🎂', 430, 146);
 
-      // 4. Starry Night Window (top-right)
+      // Starry Window
       hctx.fillStyle = '#2f2957'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3.5;
       hctx.beginPath(); hctx.roundRect(595, 28, 130, 82, 12); hctx.fill(); hctx.stroke();
       hctx.fillStyle = '#ffe066';
@@ -1696,7 +1637,7 @@
       hctx.strokeStyle = '#fff5f7'; hctx.lineWidth = 4;
       hctx.beginPath(); hctx.moveTo(660, 28); hctx.lineTo(660, 110); hctx.moveTo(595, 69); hctx.lineTo(725, 69); hctx.stroke();
 
-      // 5. Love Bookshelf (right)
+      // Bookshelf
       hctx.fillStyle = '#a06a3e'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
       hctx.beginPath(); hctx.roundRect(692, 250, 84, 130, 12); hctx.fill(); hctx.stroke();
       const bCols = ['#ff85b3', '#ffe066', '#94dbf7', '#b388ff', '#a5d6a7'];
@@ -1708,7 +1649,6 @@
         }
       }
 
-      // Corner Labels
       hctx.font = '700 12px ui-rounded, Nunito, system-ui, sans-serif';
       hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
       HOUSE_OBJECTS.forEach(o => {
@@ -1720,14 +1660,12 @@
         hctx.fillText(o.icon + ' ' + o.tag.split(' ')[1], o.x, o.y + 52);
       });
 
-      // Exit Door Mat at bottom center
       hctx.fillStyle = '#ff9ebb'; hctx.strokeStyle = '#4a3347'; hctx.lineWidth = 3;
       hctx.beginPath(); hctx.roundRect(ROOM_W / 2 - 58, ROOM_H - 48, 116, 36, 10); hctx.fill(); hctx.stroke();
       hctx.fillStyle = '#4a3347';
       hctx.font = '700 13px ui-rounded, Nunito, system-ui, sans-serif';
       hctx.fillText('🚪 Exit to Park', ROOM_W / 2, ROOM_H - 29);
 
-      // Draw Duck & Puppy inside the room (y-sorted)
       if (hDog.y < hDuck.y) {
         drawKawaiiPuppy(hctx, hDog.x, hDog.y, 0.86, hDog.dir, houseTime, { walking: hDog.walking });
         drawKawaiiDuck(hctx, hDuck.x, hDuck.y, 0.9, hDuck.dir, houseTime, hDuck.walking, false);
@@ -1740,7 +1678,6 @@
         drawSpeechBubble(hctx, hDog.x, hDog.y - 46, houseBubbleText, '#4a3347', '#fffdf9');
       }
 
-      // Romantic floating hearts/sparkles
       houseHearts.forEach(hh => {
         const hy = hh.y + Math.sin(houseTime * 1.6 + hh.p) * 10;
         hctx.globalAlpha = 0.35 + Math.sin(houseTime * 2 + hh.p) * 0.2;
@@ -1760,7 +1697,7 @@
     }
 
     /*************************************************************************
-     * 6. ALL 10 ENDLESS MINI-GAMES (FLEXIBLE DRAG / SWIPE CONTROLS)
+     * 6. MINI-GAME ROUTER & ALL 10 MINI-GAMES
      *************************************************************************/
     let activeCleanup = null;
 
@@ -1778,14 +1715,11 @@
 
       if (activeCleanup) { activeCleanup(); activeCleanup = null; }
       const map = {
-        1: launchStarCatcher,
         2: launchBlockBlast,
         3: launchCrossword,
         4: launchAdventure,
         5: launchMemory,
         6: launchWhackDuck,
-        7: launchSnakeDuck,
-        8: launchBubblePop,
         9: launchQuickMath,
         10: launchPianoTiles
       };
@@ -1798,55 +1732,119 @@
       startMusic('map');
     }
 
-    /* 1. STAR CATCHER — SMOOTH DIRECT DRAG */
+    /* 1. DUCK DASH (Subway Surfer style) — 3 JALUR LARI */
     function launchStarCatcher(c) {
-      c.innerHTML = `<div class="flex gap-5 text-sm font-bold mb-1"><span>Score: <span id="sc-s">0</span></span><span>Level: <span id="sc-l">1</span></span></div>
-        <div class="text-xs text-[#6e4e69] mb-2">Drag left/right anywhere to move Duck smoothly! Catch ⭐ &amp; 🎂, avoid 🌧️</div>
-        <canvas id="sc-c" width="340" height="300" class="rounded-2xl border-[3px] border-[#4a3347] bg-[#e3d9ff] max-w-full touch-none cursor-ew-resize"></canvas>`;
-      const cv = c.querySelector('#sc-c'), ctx = cv.getContext('2d');
-      let px = 170, targetX = 170, score = 0, level = 1, items = [], raf;
+      c.innerHTML = `<div class="flex gap-5 text-sm font-bold mb-1"><span>Score: <span id="dd-s">0</span></span><span>Coins: <span id="dd-c">0</span></span><span>Best: <span id="dd-b">0</span></span></div>
+        <div class="text-xs text-[#6e4e69] mb-2">Swipe / tap kiri-kanan untuk pindah jalur • Swipe atas / tap untuk lompat 🦆</div>
+        <canvas id="dd-cv" width="360" height="440" class="rounded-2xl border-[3px] border-[#4a3347] bg-[#7ed6df] w-full max-w-[400px] flex-1 min-h-0 max-h-[80dvh] touch-none cursor-pointer"></canvas>`;
+      const cv = c.querySelector('#dd-cv'), ctx = cv.getContext('2d');
+      const lanes = [85, 180, 275];
+      let lane = 1, duckX = lanes[1], duckY = 340, jumping = false, jumpT = 0;
+      let score = 0, coins = 0, best = 0, speed = 5.2, items = [], raf, roadOff = 0, spawnT = 0;
+      let tStart = null;
 
-      function setPos(clientX) {
-        const r = cv.getBoundingClientRect();
-        targetX = Math.max(24, Math.min(316, ((clientX - r.left) / r.width) * cv.width));
+      function moveLane(dir) {
+        lane = Math.max(0, Math.min(2, lane + dir));
+        playSFX('tap');
       }
-      cv.addEventListener('pointerdown', e => setPos(e.clientX));
-      cv.addEventListener('pointermove', e => setPos(e.clientX));
-      cv.addEventListener('touchmove', e => { e.preventDefault(); setPos(e.touches[0].clientX); }, { passive: false });
+      function doJump() {
+        if (!jumping) { jumping = true; jumpT = 0; playSFX('pop'); }
+      }
+
+      cv.addEventListener('pointerdown', e => {
+        tStart = { x: e.clientX, y: e.clientY, time: Date.now() };
+      });
+      cv.addEventListener('pointerup', e => {
+        if (!tStart) return;
+        const dx = e.clientX - tStart.x;
+        const dy = e.clientY - tStart.y;
+        if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+        else if (dy < -26) doJump();
+        else {
+          const r = cv.getBoundingClientRect();
+          const rx = ((e.clientX - r.left) / r.width) * cv.width;
+          if (rx < 120) moveLane(-1);
+          else if (rx > 240) moveLane(1);
+          else doJump();
+        }
+        tStart = null;
+      });
+      const onKey = e => {
+        if (e.key === 'ArrowLeft' || e.key === 'a') moveLane(-1);
+        if (e.key === 'ArrowRight' || e.key === 'd') moveLane(1);
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === ' ') doJump();
+      };
+      window.addEventListener('keydown', onKey);
 
       function loop() {
-        px += (targetX - px) * 0.38;
-        level = 1 + Math.floor(score / 80);
-        if (Math.random() < 0.045 + level * 0.006) {
-          const r = Math.random();
-          const e = r < 0.18 ? '🌧️' : r < 0.48 ? '🎂' : '⭐';
-          items.push({ x: 24 + Math.random() * 292, y: -18, e, v: 2.6 + level * 0.45 + Math.random() * 1.4 });
+        roadOff = (roadOff + speed) % 44;
+        score += 0.25;
+        if (score > best) best = Math.floor(score);
+        speed = Math.min(10.5, 5.2 + score * 0.008);
+        c.querySelector('#dd-s').textContent = Math.floor(score);
+        c.querySelector('#dd-b').textContent = best;
+
+        duckX += (lanes[lane] - duckX) * 0.28;
+        if (jumping) {
+          jumpT += 0.09;
+          duckY = 340 - Math.sin(jumpT * Math.PI) * 78;
+          if (jumpT >= 1) { jumping = false; duckY = 340; }
         }
-        ctx.fillStyle = '#e3d9ff'; ctx.fillRect(0, 0, 340, 300);
-        ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+        spawnT++;
+        if (spawnT > Math.max(22, 46 - score * 0.03)) {
+          spawnT = 0;
+          const l = Math.floor(Math.random() * 3);
+          const isCoin = Math.random() < 0.55;
+          items.push({ lane: l, x: lanes[l], y: -30, type: isCoin ? (Math.random() < 0.35 ? '🎂' : '🪙') : (Math.random() < 0.5 ? '🚧' : '🪨'), isCoin });
+        }
+
+        ctx.fillStyle = '#a8e6cf'; ctx.fillRect(0, 0, 360, 440);
+        ctx.fillStyle = '#5c5470'; ctx.fillRect(36, 0, 288, 440);
+        ctx.fillStyle = '#ffeaa7';
+        ctx.fillRect(34, 0, 6, 440); ctx.fillRect(320, 0, 6, 440);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        for (let y = roadOff - 44; y < 440; y += 44) {
+          ctx.fillRect(132, y, 5, 22);
+          ctx.fillRect(223, y, 5, 22);
+        }
+
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         items = items.filter(it => {
-          it.y += it.v;
-          ctx.fillText(it.e, it.x, it.y);
-          if (it.y > 246 && it.y < 284 && Math.abs(it.x - px) < 30) {
-            if (it.e === '🌧️') { score = Math.max(0, score - 15); playSFX('sad'); }
-            else { score += it.e === '🎂' ? 20 : 10; playSFX('pop'); }
-            c.querySelector('#sc-s').textContent = score;
-            c.querySelector('#sc-l').textContent = level;
-            return false;
+          it.y += speed;
+          ctx.font = it.isCoin ? '28px sans-serif' : '34px sans-serif';
+          ctx.fillText(it.type, it.x, it.y);
+          if (it.y > 312 && it.y < 362 && Math.abs(it.x - duckX) < 30) {
+            if (it.isCoin) {
+              coins += it.type === '🎂' ? 3 : 1;
+              score += it.type === '🎂' ? 30 : 10;
+              playSFX('pop');
+              c.querySelector('#dd-c').textContent = coins;
+              return false;
+            } else if (!jumping || duckY > 300) {
+              playSFX('sad');
+              score = 0; coins = 0; speed = 5.2; items = [];
+              c.querySelector('#dd-c').textContent = coins;
+              return false;
+            }
           }
-          return it.y < 320;
+          return it.y < 470;
         });
-        ctx.font = '32px sans-serif';
-        ctx.fillText('🦆', px, 268);
+
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath(); ctx.ellipse(duckX, 366, jumping ? 14 : 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+        drawKawaiiDuck(ctx, duckX, duckY, jumping ? 1.0 : 0.88, 1, roadOff * 0.15, true, jumping);
+
         raf = requestAnimationFrame(loop);
       }
       loop();
-      return () => cancelAnimationFrame(raf);
+      return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
     }
 
-    /* 2. BLOCK BLAST — FALLING FROM TOP + DRAG LEFT/RIGHT, TAP ROTATE, DRAG DOWN DROP */
+    /* 2. BLOCK BLAST — TANPA TOMBOL PANAH */
     function launchBlockBlast(c) {
-      const COLS = 8, ROWS = 11, CS = 28;
+      const COLS = 8, ROWS = 11, CS = 32;
       let board = Array.from({length: ROWS}, () => Array(COLS).fill(null));
       const SHAPES = [
         { m: [[1,1],[1,1]], col: '#ffd54f' },
@@ -1857,14 +1855,8 @@
       ];
       let cur = null, score = 0, level = 1, lastDrop = 0, raf;
       c.innerHTML = `<div class="flex gap-5 text-sm font-bold mb-1"><span>Score: <span id="bb-s">0</span></span><span>Level: <span id="bb-l">1</span></span></div>
-        <div id="bb-msg" class="text-xs font-bold text-[#ff5c93] min-h-[16px] mb-1">Drag left/right to slide • Tap board to rotate • Drag down to drop</div>
-        <canvas id="bb-c" width="${COLS*CS}" height="${ROWS*CS}" class="rounded-xl border-[3px] border-[#4a3347] bg-[#3b2939] touch-none cursor-grab"></canvas>
-        <div class="flex gap-2 mt-2">
-          <button id="bb-left" class="cozy-btn px-4 py-1.5">◀</button>
-          <button id="bb-rot" class="cozy-btn lavender px-4 py-1.5">↻ Rotate</button>
-          <button id="bb-down" class="cozy-btn primary px-4 py-1.5">▼ Drop</button>
-          <button id="bb-right" class="cozy-btn px-4 py-1.5">▶</button>
-        </div>`;
+        <div id="bb-msg" class="text-xs font-bold text-[#ff5c93] min-h-[16px] mb-1">Geser kiri/kanan • Tap putar • Tarik bawah jatuh</div>
+        <canvas id="bb-c" width="${COLS*CS}" height="${ROWS*CS}" class="rounded-xl border-[3px] border-[#4a3347] bg-[#3b2939] w-full max-w-[340px] flex-1 min-h-0 max-h-[78dvh] touch-none cursor-grab"></canvas>`;
       const cv = c.querySelector('#bb-c'), ctx = cv.getContext('2d');
 
       function spawn() {
@@ -1909,7 +1901,6 @@
         if (valid(rm, cur.x, cur.y)) { cur.m = rm; playSFX('tap'); }
       }
 
-      // Flexible drag/tap controls on canvas
       let dragStart = null, lastColX = 0, didDrag = false;
       cv.addEventListener('pointerdown', e => {
         dragStart = { x: e.clientX, y: e.clientY };
@@ -1938,11 +1929,6 @@
         if (dragStart && !didDrag) rotate();
         dragStart = null;
       });
-
-      c.querySelector('#bb-left').onclick = () => { if (valid(cur.m, cur.x-1, cur.y)) cur.x--; };
-      c.querySelector('#bb-right').onclick = () => { if (valid(cur.m, cur.x+1, cur.y)) cur.x++; };
-      c.querySelector('#bb-rot').onclick = rotate;
-      c.querySelector('#bb-down').onclick = () => { while (valid(cur.m, cur.x, cur.y+1)) cur.y++; lock(); };
 
       spawn();
       function loop(ts) {
@@ -1973,7 +1959,7 @@
       return () => cancelAnimationFrame(raf);
     }
 
-    /* 3. CROSSWORD — ONE PUZZLE AT A TIME */
+    /* 3. CROSSWORD — AUTO-HAPUS HURUF SALAH */
     function launchCrossword(c) {
       const WORDS = [
         { clue: 'Cute yellow birthday bird', answer: 'DUCK' },
@@ -2002,14 +1988,21 @@
         inputs.forEach((inp, i) => {
           inp.oninput = () => {
             inp.value = inp.value.toUpperCase();
-            if (inp.value && inputs[i+1]) inputs[i+1].focus();
+            if (inp.value && inputs[i + 1]) inputs[i + 1].focus();
           };
         });
         c.querySelector('#cw-chk').onclick = () => {
           let ok = true;
           w.answer.split('').forEach((ch, i) => {
-            if (inputs[i].value.toUpperCase() === ch) { inputs[i].classList.add('correct'); inputs[i].classList.remove('wrong'); }
-            else { inputs[i].classList.add('wrong'); inputs[i].classList.remove('correct'); ok = false; }
+            if (inputs[i].value.toUpperCase() === ch) {
+              inputs[i].classList.add('correct');
+              inputs[i].classList.remove('wrong');
+            } else {
+              inputs[i].classList.add('wrong');
+              inputs[i].classList.remove('correct');
+              inputs[i].value = '';
+              ok = false;
+            }
           });
           if (ok) {
             playSFX('win');
@@ -2029,91 +2022,138 @@
       render();
     }
 
-    /* 4. ADVENTURE — ENDLESS SIDE-SCROLLING PLATFORMER WITH FLEXIBLE DRAG STEERING */
+    /* 4. SKY HOP (ala Pou) — HD DPR-SCALED, AWAN LEMBUT & BEBEK KAWAII GEMAS */
     function launchAdventure(c) {
-      c.innerHTML = `<div class="flex gap-5 text-sm font-bold mb-1"><span>Stage: <span id="av-st">1</span></span><span>Score: <span id="av-sc">0</span></span></div>
-        <div id="av-msg" class="text-xs font-bold text-[#ff5c93] min-h-[16px] mb-1">Drag left/right to steer Duck • Tap Jump or right side to jump!</div>
-        <canvas id="av-c" width="360" height="220" class="rounded-2xl border-[3px] border-[#4a3347] bg-[#c8f0ff] max-w-full touch-none cursor-ew-resize"></canvas>
-        <div class="flex gap-3 mt-2">
-          <button id="av-j" class="cozy-btn primary px-8">Jump! 🦘</button>
-        </div>`;
-      const cv = c.querySelector('#av-c'), ctx = cv.getContext('2d');
-      let stage = 1, score = 0, duckX = 80, targetDuckX = 80, duckY = 160, vy = 0, dist = 0, obstacles = [], coins = [], raf;
-      function resetStage() {
-        dist = 0; obstacles = []; coins = [];
-        for (let i = 1; i <= 4 + stage; i++) {
-          obstacles.push({ x: 260 + i * 165 + Math.random()*30 });
-          coins.push({ x: 220 + i * 150, y: 120 + (i % 2)*28, got: false });
-        }
+      c.innerHTML = `<div class="flex gap-5 text-sm font-bold mb-1"><span>Height: <span id="sh-h">0</span>m</span><span>Best: <span id="sh-b">0</span>m</span></div>
+        <div class="text-xs text-[#6e4e69] mb-2">Geser kiri/kanan di layar untuk melompat ke awan ☁️!</div>
+        <canvas id="sh-c" class="rounded-2xl border-[3px] border-[#4a3347] bg-gradient-to-b from-[#9ad9ff] to-[#ffe6f0] w-full max-w-[400px] flex-1 min-h-0 max-h-[80dvh] touch-none cursor-ew-resize shadow-lg"></canvas>`;
+      const cv = c.querySelector('#sh-c'), ctx = cv.getContext('2d');
+      const LW = 340, LH = 440;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = LW * dpr;
+      cv.height = LH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      let px = 170, targetX = 170, py = 320, vy = -11, score = 0, best = 0, t = 0, raf;
+      let dir = 1;
+      let plats = [];
+      let puffs = [];
+      for (let i = 0; i < 8; i++) {
+        plats.push({ x: 30 + Math.random() * 220, y: 400 - i * 58, w: 74 });
       }
-      function jump() { if (duckY >= 160) { vy = -10.8; playSFX('tap'); } }
       function steer(clientX) {
         const r = cv.getBoundingClientRect();
-        targetDuckX = Math.max(32, Math.min(200, ((clientX - r.left) / r.width) * cv.width));
+        const nx = Math.max(24, Math.min(LW - 24, ((clientX - r.left) / r.width) * LW));
+        if (Math.abs(nx - targetX) > 1) dir = nx >= targetX ? 1 : -1;
+        targetX = nx;
       }
-      cv.addEventListener('pointerdown', e => {
-        const r = cv.getBoundingClientRect();
-        const rx = ((e.clientX - r.left) / r.width) * cv.width;
-        if (rx > 210) jump();
-        else steer(e.clientX);
-      });
-      cv.addEventListener('pointermove', e => {
-        if (e.buttons || e.pointerType === 'touch') steer(e.clientX);
-      });
-      c.querySelector('#av-j').onclick = jump;
-      resetStage();
-      function loop() {
-        duckX += (targetDuckX - duckX) * 0.28;
-        vy += 0.55; duckY += vy; if (duckY > 160) { duckY = 160; vy = 0; }
-        dist += 2.6 + stage * 0.22;
-        ctx.fillStyle = '#c8f0ff'; ctx.fillRect(0, 0, 360, 220);
-        ctx.fillStyle = '#78c97b'; ctx.fillRect(0, 186, 360, 34);
-        const portalX = 360 + (4 + stage) * 165 - dist + 80;
-        ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('🌀', portalX, 162);
+      cv.addEventListener('pointerdown', e => steer(e.clientX));
+      cv.addEventListener('pointermove', e => steer(e.clientX));
+      cv.addEventListener('touchmove', e => { e.preventDefault(); steer(e.touches[0].clientX); }, { passive: false });
 
-        coins.forEach(cn => {
-          const sx = cn.x - dist;
-          if (!cn.got && sx > -20 && sx < 380) {
-            ctx.fillText('🧁', sx, cn.y);
-            if (Math.abs(sx - duckX) < 28 && Math.abs(cn.y - duckY) < 30) {
-              cn.got = true; score += 20; playSFX('pop');
-              c.querySelector('#av-sc').textContent = score;
-            }
-          }
-        });
-        obstacles.forEach(ob => {
-          const sx = ob.x - dist;
-          if (sx > -20 && sx < 380) {
-            ctx.fillText('🌵', sx, 170);
-            if (Math.abs(sx - duckX) < 20 && duckY > 136) {
-              playSFX('sad'); resetStage();
-            }
-          }
-        });
-        if (portalX < duckX + 18) {
-          stage++; score += 100; playSFX('win');
-          c.querySelector('#av-st').textContent = stage;
-          c.querySelector('#av-sc').textContent = score;
-          const m = c.querySelector('#av-msg');
-          if (m) m.textContent = randomPraise();
-          resetStage();
+      function spawnPuff(x, y) {
+        for (let i = 0; i < 6; i++) {
+          puffs.push({ x: x + (Math.random() - 0.5) * 32, y, vx: (Math.random() - 0.5) * 2.5, vy: Math.random() * 1.5, r: 4 + Math.random() * 5, life: 1 });
         }
-        ctx.fillText('🦆', duckX, duckY + 12);
+      }
+
+      function drawCloudPlat(x, y, w) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(74,51,71,0.12)';
+        ctx.beginPath(); ctx.roundRect(x + 2, y + 6, w, 16, 10); ctx.fill();
+        ctx.fillStyle = '#fffdf9';
+        ctx.strokeStyle = '#4a3347';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(x + 16, y + 10, 11, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.arc(x + w * 0.38, y + 5, 13, Math.PI, Math.PI * 1.9);
+        ctx.arc(x + w * 0.65, y + 6, 12, Math.PI * 1.1, Math.PI * 2);
+        ctx.arc(x + w - 16, y + 10, 11, Math.PI * 1.5, Math.PI * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 224, 236, 0.55)';
+        ctx.beginPath(); ctx.ellipse(x + w / 2, y + 14, w * 0.34, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function loop() {
+        t += 0.06;
+        px += (targetX - px) * 0.35;
+        vy += 0.42;
+        py += vy;
+        if (vy > 0) {
+          plats.forEach(p => {
+            if (px > p.x - 10 && px < p.x + p.w + 10 && py > p.y - 24 && py < p.y + 8) {
+              vy = -10.8;
+              spawnPuff(px, p.y + 4);
+              playSFX('pop');
+            }
+          });
+        }
+        if (py < 210) {
+          const dy = 210 - py;
+          py = 210;
+          score += Math.round(dy * 0.3);
+          if (score > best) best = score;
+          plats.forEach(p => {
+            p.y += dy;
+            if (p.y > 460) {
+              p.y = -12;
+              p.x = 20 + Math.random() * 226;
+            }
+          });
+          c.querySelector('#sh-h').textContent = score;
+          c.querySelector('#sh-b').textContent = best;
+        }
+        if (py > 460) {
+          py = 300; vy = -11; score = 0; playSFX('sad');
+          c.querySelector('#sh-h').textContent = score;
+        }
+        const grad = ctx.createLinearGradient(0, 0, 0, LH);
+        grad.addColorStop(0, '#8fd3ff');
+        grad.addColorStop(0.55, '#d6f0ff');
+        grad.addColorStop(1, '#ffe4f0');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, LW, LH);
+
+        // Kilau bintang halus di langit
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        for (let i = 0; i < 6; i++) {
+          const sx = 35 + i * 56;
+          const sy = ((i * 73 + score * 1.2) % LH);
+          const sr = 2 + Math.sin(t * 2 + i) * 1;
+          ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+        }
+
+        plats.forEach(p => drawCloudPlat(p.x, p.y, p.w));
+
+        puffs = puffs.filter(pf => {
+          pf.x += pf.vx; pf.y += pf.vy; pf.life -= 0.045;
+          if (pf.life <= 0) return false;
+          ctx.globalAlpha = pf.life * 0.85;
+          ctx.fillStyle = '#fffdf9';
+          ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          return true;
+        });
+
+        // Bebek Kawaii HD (bukan emoji)
+        drawKawaiiDuck(ctx, px, py - 4, 0.72, dir, t, true, vy < 0);
         raf = requestAnimationFrame(loop);
       }
       loop();
       return () => cancelAnimationFrame(raf);
     }
 
-    /* 5. MEMORY MATCH — ENDLESS */
+    /* 5. MEMORY MATCH */
     function launchMemory(c) {
       let level = 1;
       function startLevel() {
         const icons = ['🎂','🦆','🐶','🎁','💗','⭐','🎈','🎉'];
         const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
         let first = null, lock = false, matched = 0;
-        c.innerHTML = `<div class="text-sm font-bold mb-1">Level ${level} • Pairs: <span id="mm-m">0</span>/8</div><div id="mm-msg" class="text-xs font-bold text-[#ff5c93] min-h-[18px] mb-1.5">Find the matching pairs!</div><div id="mm-g" class="grid grid-cols-4 gap-2 w-full max-w-xs"></div>`;
+        c.innerHTML = `<div class="text-sm font-bold mb-1">Level ${level} • Pairs: <span id="mm-m">0</span>/8</div><div id="mm-msg" class="text-xs font-bold text-[#ff5c93] min-h-[18px] mb-2">Find the matching pairs!</div><div id="mm-g" class="grid grid-cols-4 gap-2.5 w-full max-w-sm"></div>`;
         const g = c.querySelector('#mm-g');
         deck.forEach(sym => {
           const b = document.createElement('button'); b.className = 'mem-card'; b.textContent = '❓';
@@ -2141,7 +2181,7 @@
       startLevel();
     }
 
-    /* 6. WHACK-A-DUCK — ENDLESS */
+    /* 6. PET POP (Whack-a-Duck) */
     function launchWhackDuck(c) {
       let score = 0, combo = 0, active = -1;
       c.innerHTML = `<div class="flex gap-5 text-sm font-bold mb-2"><span>Score: <span id="wd-s">0</span></span><span>Combo: <span id="wd-c">0</span>x</span></div>
@@ -2168,19 +2208,13 @@
       return () => clearInterval(t);
     }
 
-    /* 7. SNAKE DUCK — ENDLESS WITH SMOOTH SWIPE/DRAG */
+    /* 7. FOOD DROP (Snake Duck) */
     function launchSnakeDuck(c) {
       const N = 12, CS = 22;
       let snake = [{x:6,y:6}], dir = {x:1,y:0}, food = {x:9,y:6}, score = 0;
       c.innerHTML = `<div class="text-sm font-bold mb-1">Score: <span id="sn-s">0</span></div>
         <div class="text-xs text-[#6e4e69] mb-1.5">Swipe/drag anywhere on the board to steer Duck!</div>
-        <canvas id="sn-c" width="${N*CS}" height="${N*CS}" class="rounded-xl border-[3px] border-[#4a3347] bg-[#e8f5e9] touch-none"></canvas>
-        <div class="flex gap-2 mt-2">
-          <button class="cozy-btn px-4 py-1" data-d="L">◀</button>
-          <button class="cozy-btn px-4 py-1" data-d="U">▲</button>
-          <button class="cozy-btn px-4 py-1" data-d="D">▼</button>
-          <button class="cozy-btn px-4 py-1" data-d="R">▶</button>
-        </div>`;
+        <canvas id="sn-c" width="${N*CS}" height="${N*CS}" class="rounded-xl border-[3px] border-[#4a3347] bg-[#e8f5e9] touch-none"></canvas>`;
       const cv = c.querySelector('#sn-c'), ctx = cv.getContext('2d');
       function setDir(d) {
         if (d==='L' && dir.x!==1) dir={x:-1,y:0};
@@ -2188,7 +2222,6 @@
         if (d==='U' && dir.y!==1) dir={x:0,y:-1};
         if (d==='D' && dir.y!==-1) dir={x:0,y:1};
       }
-      c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => setDir(b.dataset.d));
       let sStart = null;
       cv.addEventListener('pointerdown', e => { sStart = { x: e.clientX, y: e.clientY }; });
       cv.addEventListener('pointermove', e => {
@@ -2225,28 +2258,74 @@
       return () => clearInterval(t);
     }
 
-    /* 8. BUBBLE POP — ENDLESS */
+    /* 8. MINI LUDO — BEBEK 🦆 VS PUPPY 🐶 */
     function launchBubblePop(c) {
-      let score = 0;
-      c.innerHTML = `<div class="text-sm font-bold mb-2">Popped: <span id="bp-s">0</span></div>
-        <div id="bp-a" class="relative w-full max-w-sm h-64 bg-[#e8f7ff] border-[3px] border-[#4a3347] rounded-2xl overflow-hidden"></div>`;
-      const area = c.querySelector('#bp-a');
-      const t = setInterval(() => {
-        const b = document.createElement('button');
-        b.textContent = '🫧';
-        b.className = 'absolute text-4xl cursor-pointer transition-transform active:scale-125';
-        b.style.left = (8 + Math.random() * 78) + '%';
-        b.style.bottom = '-40px';
-        b.style.transition = 'bottom 2.8s linear';
-        b.onclick = () => { score++; playSFX('pop'); c.querySelector('#bp-s').textContent = score; b.remove(); };
-        area.appendChild(b);
-        requestAnimationFrame(() => { b.style.bottom = '290px'; });
-        setTimeout(() => b.remove(), 2900);
-      }, 520);
-      return () => clearInterval(t);
+      const TRACK = 24;
+      let pos = [0, 0];
+      let turn = 0;
+      let rolling = false;
+      let status = 'Giliran Bebek! Tap dadu 🎲';
+      const DICE = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+      const coords = [
+        [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],
+        [6,1],[6,2],[6,3],[6,4],[6,5],[6,6],
+        [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+        [0,5],[0,4],[0,3],[0,2],[0,1],[3,3]
+      ];
+      function render(diceVal = 1) {
+        let cells = '';
+        for (let r = 0; r < 7; r++) {
+          for (let col = 0; col < 7; col++) {
+            const idx = coords.findIndex(p => p[0] === col && p[1] === r);
+            if (idx === -1) {
+              if (r >= 2 && r <= 4 && col >= 2 && col <= 4) cells += `<div class="rounded-lg bg-[#fff0f5] border border-[#f5c6de] flex items-center justify-center text-lg">${r===3&&col===3?'🏆':''}</div>`;
+              else cells += `<div></div>`;
+            } else {
+              const hasD = pos[0] === idx, hasP = pos[1] === idx;
+              cells += `<div class="rounded-lg border-2 border-[#4a3347] ${idx === TRACK ? 'bg-[#ffe066]' : (idx % 2 === 0 ? 'bg-[#fffdf9]' : 'bg-[#ffe6f0]')} flex items-center justify-center text-base leading-none">${hasD ? '🦆' : ''}${hasP ? '🐶' : ''}</div>`;
+            }
+          }
+        }
+        c.innerHTML = `<div class="text-sm font-bold text-[#ff5c93] mb-1.5 text-center">${status}</div>
+          <div class="grid grid-cols-7 gap-1 w-full max-w-[290px] aspect-square p-1.5 rounded-2xl bg-[#f5ead6] border-[3px] border-[#4a3347] mb-3">${cells}</div>
+          <button id="ld-roll" class="cozy-btn primary px-6 py-2 text-lg flex items-center gap-2" ${rolling ? 'disabled' : ''}>
+            <span class="text-2xl leading-none">${DICE[diceVal - 1]}</span>
+            <span>Lempar Dadu</span>
+          </button>`;
+        const btn = c.querySelector('#ld-roll');
+        if (btn) btn.onclick = rollDice;
+      }
+      function rollDice() {
+        if (rolling) return;
+        rolling = true;
+        playSFX('tap');
+        const val = 1 + Math.floor(Math.random() * 6);
+        let ticks = 0;
+        const spin = setInterval(() => {
+          ticks++;
+          render(1 + Math.floor(Math.random() * 6));
+          if (ticks >= 6) {
+            clearInterval(spin);
+            pos[turn] = Math.min(TRACK, pos[turn] + val);
+            if (pos[turn] === TRACK) {
+              playSFX('win');
+              status = (turn === 0 ? 'Bebek 🦆' : 'Puppy 🐶') + ' menang! 🎉 Mulai lagi...';
+              render(val);
+              setTimeout(() => { pos = [0, 0]; turn = 0; rolling = false; status = 'Giliran Bebek! Tap dadu 🎲'; render(1); }, 1800);
+            } else {
+              playSFX('pop');
+              turn = 1 - turn;
+              status = `Dapat ${val}! Giliran ${turn === 0 ? 'Bebek 🦆' : 'Puppy 🐶'}`;
+              rolling = false;
+              render(val);
+            }
+          }
+        }, 70);
+      }
+      render(1);
     }
 
-    /* 9. QUICK MATH — ENDLESS */
+    /* 9. QUICK MATH */
     function launchQuickMath(c) {
       let streak = 0, score = 0, lastMsg = '';
       function render() {
@@ -2262,50 +2341,164 @@
           <div class="grid grid-cols-2 gap-3 w-full max-w-xs">${opts.map(o => `<button class="cozy-btn text-xl py-3" data-o="${o}">${o}</button>`).join('')}</div>`;
         c.querySelectorAll('[data-o]').forEach(btn => btn.onclick = () => {
           if (Number(btn.dataset.o) === ans) { score += 10; streak++; lastMsg = randomPraise(); playSFX('win'); render(); }
-          else { streak = 0; lastMsg = 'Oops! Try again, cutie! 🥺'; playSFX('sad'); btn.style.background = '#ffd6d6'; }
+          else { streak = 0; lastMsg = 'Oops! Coba lagi ya, cutie! 🥺'; playSFX('sad'); btn.style.background = '#ffd6d6'; }
         });
       }
       render();
     }
 
-    /* 10. PIANO TILES — ENDLESS */
+    /* 10. PIANO TILES — 52 LAGU ACAK & GANTI OTOMATIS */
     function launchPianoTiles(c) {
-      let score = 0, speed = 2.6, tiles = [], raf;
-      c.innerHTML = `<div class="text-sm font-bold mb-1">Score: <span id="pt-s">0</span> • Tap the pastel tiles!</div>
-        <canvas id="pt-c" width="280" height="300" class="rounded-2xl border-[3px] border-[#4a3347] bg-[#fff5fa] max-w-full cursor-pointer"></canvas>`;
+      const SONG_BANK = [
+        { title: 'Happy Birthday', notes: [N.G4,N.G4,N.A4,N.G4,N.C5,N.B4,N.G4,N.G4,N.A4,N.G4,N.D5,N.C5,N.G4,N.G4,N.G5,N.E5,N.C5,N.B4,N.A4,N.F5,N.F5,N.E5,N.C5,N.D5,N.C5] },
+        { title: 'Twinkle Twinkle', notes: [N.C4,N.C4,N.G4,N.G4,N.A4,N.A4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4,N.D4,N.C4,N.G4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4] },
+        { title: 'Ode to Joy', notes: [N.E4,N.E4,N.F4,N.G4,N.G4,N.F4,N.E4,N.D4,N.C4,N.C4,N.D4,N.E4,N.E4,N.D4,N.D4,N.E4,N.E4,N.F4,N.G4,N.G4,N.F4,N.E4,N.D4] },
+        { title: 'Jingle Bells', notes: [N.E4,N.E4,N.E4,N.E4,N.E4,N.E4,N.E4,N.G4,N.C4,N.D4,N.E4,N.F4,N.F4,N.F4,N.F4,N.F4,N.E4,N.E4,N.E4,N.D4,N.D4,N.E4,N.D4,N.G4] },
+        { title: 'Mary Had a Lamb', notes: [N.E4,N.D4,N.C4,N.D4,N.E4,N.E4,N.E4,N.D4,N.D4,N.D4,N.E4,N.G4,N.G4,N.E4,N.D4,N.C4,N.D4,N.E4,N.E4,N.E4,N.D4,N.D4,N.E4,N.D4,N.C4] },
+        { title: 'Fur Elise', notes: [N.E5,N.D5,N.E5,N.D5,N.E5,N.B4,N.D5,N.C5,N.A4,N.C4,N.E4,N.A4,N.B4,N.E4,N.G4,N.B4,N.C5] },
+        { title: 'Canon in C', notes: [N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4,N.F4,N.G4] },
+        { title: 'London Bridge', notes: [N.G4,N.A4,N.G4,N.F4,N.E4,N.F4,N.G4,N.D4,N.E4,N.F4,N.E4,N.F4,N.G4,N.G4,N.A4,N.G4,N.F4,N.E4,N.F4,N.G4,N.D4,N.G4,N.E4,N.C4] },
+        { title: 'Row Your Boat', notes: [N.C4,N.C4,N.C4,N.D4,N.E4,N.E4,N.D4,N.E4,N.F4,N.G4,N.C5,N.C5,N.C5,N.G4,N.G4,N.G4,N.E4,N.E4,N.E4,N.C4,N.C4,N.C4,N.G4,N.F4,N.E4,N.D4,N.C4] },
+        { title: 'Brahms Lullaby', notes: [N.E4,N.E4,N.G4,N.E4,N.E4,N.G4,N.E4,N.G4,N.C5,N.B4,N.A4,N.A4,N.G4,N.D4,N.E4,N.F4,N.D4,N.D4,N.E4,N.F4,N.D4,N.F4,N.B4,N.A4,N.G4,N.B4,N.C5] },
+        { title: 'Frere Jacques', notes: [N.C4,N.D4,N.E4,N.C4,N.C4,N.D4,N.E4,N.C4,N.E4,N.F4,N.G4,N.E4,N.F4,N.G4,N.G4,N.A4,N.G4,N.F4,N.E4,N.C4,N.C4,N.G4,N.C4] },
+        { title: 'Old MacDonald', notes: [N.G4,N.G4,N.G4,N.D4,N.E4,N.E4,N.D4,N.B4,N.B4,N.A4,N.A4,N.G4,N.D4,N.G4,N.G4,N.G4,N.D4,N.E4,N.E4,N.D4] },
+        { title: 'Baa Baa Sheep', notes: [N.C4,N.C4,N.G4,N.G4,N.A4,N.A4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4,N.D4,N.C4,N.G4,N.G4,N.F4,N.F4,N.E4,N.E4,N.D4] },
+        { title: 'Yankee Doodle', notes: [N.C4,N.C4,N.D4,N.E4,N.C4,N.E4,N.D4,N.C4,N.C4,N.D4,N.E4,N.C4,N.B4,N.C4,N.C4,N.D4,N.E4,N.F4,N.E4,N.D4,N.C4] },
+        { title: 'When Saints Go', notes: [N.C4,N.E4,N.F4,N.G4,N.C4,N.E4,N.F4,N.G4,N.C4,N.E4,N.F4,N.G4,N.E4,N.C4,N.E4,N.D4] },
+        { title: 'Amazing Grace', notes: [N.G4,N.C5,N.E5,N.C5,N.E5,N.D5,N.C5,N.A4,N.G4,N.G4,N.C5,N.E5,N.C5,N.E5,N.D5,N.G5] },
+        { title: 'You Are My Sunshine', notes: [N.G4,N.C4,N.D4,N.E4,N.E4,N.E4,N.D4,N.E4,N.C4,N.C4,N.C4,N.D4,N.E4,N.F4,N.A4,N.A4,N.G4,N.F4,N.E4] },
+        { title: 'Minuet in G', notes: [N.D5,N.G4,N.A4,N.B4,N.C5,N.D5,N.G4,N.G4,N.E5,N.C5,N.D5,N.E5,N.F5,N.G5,N.G4,N.G4] },
+        { title: 'Swan Lake', notes: [N.A4,N.E4,N.F4,N.G4,N.A4,N.F4,N.A4,N.F4,N.A4,N.D4,N.F4,N.E4,N.D4,N.E4,N.F4,N.E4] },
+        { title: 'River Flows', notes: [N.A4,N.E5,N.A4,N.E5,N.A4,N.B4,N.C5,N.D5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4] },
+        { title: 'Spring Waltz', notes: [N.G4,N.B4,N.D5,N.G5,N.F5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.C5,N.D5,N.G4] },
+        { title: 'Morning Dew', notes: [N.C5,N.G4,N.E4,N.C4,N.D4,N.F4,N.A4,N.D5,N.B4,N.G4,N.D4,N.G4,N.C5,N.E5,N.G5,N.C5] },
+        { title: 'Sakura Melody', notes: [N.A4,N.A4,N.B4,N.A4,N.A4,N.B4,N.A4,N.B4,N.C5,N.B4,N.A4,N.B4,N.A4,N.F4,N.E4,N.C4] },
+        { title: 'Moonlight Echo', notes: [N.C4,N.E4,N.G4,N.C4,N.E4,N.G4,N.C4,N.E4,N.G4,N.D4,N.F4,N.A4,N.D4,N.F4,N.A4] },
+        { title: 'Starry Waltz', notes: [N.E4,N.G4,N.C5,N.B4,N.G4,N.D4,N.F4,N.A4,N.G4,N.F4,N.E4,N.D4,N.C4,N.E4,N.G4,N.C5] },
+        { title: 'Pastel Dream', notes: [N.F4,N.A4,N.C5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.B4,N.D5,N.C5,N.B4,N.A4,N.G4,N.F4] },
+        { title: 'Cloud Nine', notes: [N.G4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.C5,N.G4,N.E4,N.C4] },
+        { title: 'Honey Tea', notes: [N.E4,N.F4,N.G4,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4,N.D4,N.E4,N.G4,N.F4,N.E4,N.D4,N.C4] },
+        { title: 'Sunny Walk', notes: [N.C4,N.E4,N.G4,N.A4,N.G4,N.E4,N.D4,N.F4,N.A4,N.G4,N.F4,N.E4,N.D4,N.G4,N.B4,N.C5] },
+        { title: 'Cozy Rain', notes: [N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.A4,N.C5,N.B4,N.G4,N.E4,N.G4,N.A4,N.E4,N.D4,N.C4] },
+        { title: 'Sweet Berry', notes: [N.D5,N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.G5,N.E5,N.D5,N.C5,N.A4,N.G4,N.A4,N.C5] },
+        { title: 'Paper Plane', notes: [N.E5,N.D5,N.C5,N.E5,N.G5,N.F5,N.E5,N.D5,N.C5,N.B4,N.A4,N.C5,N.E5,N.D5,N.C5,N.G4] },
+        { title: 'Lemonade', notes: [N.G4,N.G4,N.E4,N.G4,N.A4,N.G4,N.E4,N.D4,N.E4,N.G4,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4] },
+        { title: 'Vanilla Sky', notes: [N.C5,N.B4,N.A4,N.G4,N.A4,N.B4,N.C5,N.D5,N.E5,N.C5,N.G4,N.A4,N.B4,N.C5,N.D5,N.G4] },
+        { title: 'Soft Breeze', notes: [N.A4,N.C5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.F4,N.A4,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4] },
+        { title: 'Golden Hour', notes: [N.G4,N.B4,N.D5,N.E5,N.D5,N.B4,N.G4,N.A4,N.C5,N.E5,N.D5,N.C5,N.B4,N.A4,N.G4,N.D4] },
+        { title: 'Sugar Rush', notes: [N.C5,N.C5,N.D5,N.E5,N.E5,N.D5,N.C5,N.G4,N.A4,N.A4,N.G4,N.E4,N.F4,N.G4,N.E4,N.C4] },
+        { title: 'Candy Shop', notes: [N.E4,N.G4,N.A4,N.C5,N.A4,N.G4,N.E4,N.G4,N.F4,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.E4] },
+        { title: 'Velvet Night', notes: [N.E4,N.A4,N.C5,N.B4,N.A4,N.G4,N.E4,N.F4,N.A4,N.D5,N.C5,N.B4,N.A4,N.G4,N.F4,N.E4] },
+        { title: 'Little Steps', notes: [N.C4,N.D4,N.E4,N.F4,N.G4,N.A4,N.G4,N.F4,N.E4,N.F4,N.G4,N.A4,N.B4,N.C5,N.G4,N.C4] },
+        { title: 'Duck Pond', notes: [N.G4,N.E4,N.G4,N.E4,N.C5,N.A4,N.G4,N.F4,N.E4,N.D4,N.E4,N.F4,N.G4,N.E4,N.C4,N.G4] },
+        { title: 'Puppy Paws', notes: [N.A4,N.G4,N.F4,N.G4,N.A4,N.C5,N.D5,N.C5,N.A4,N.G4,N.F4,N.E4,N.D4,N.F4,N.A4,N.G4] },
+        { title: 'Ribbon Bow', notes: [N.E5,N.C5,N.D5,N.E5,N.F5,N.D5,N.E5,N.F5,N.G5,N.E5,N.D5,N.C5,N.B4,N.C5,N.D5,N.E5] },
+        { title: 'Sparkle Pop', notes: [N.G5,N.E5,N.C5,N.E5,N.F5,N.D5,N.B4,N.D5,N.E5,N.C5,N.A4,N.C5,N.D5,N.B4,N.G4,N.C5] },
+        { title: 'Peach Blossom', notes: [N.D4,N.F4,N.A4,N.C5,N.B4,N.G4,N.E4,N.G4,N.F4,N.A4,N.D5,N.C5,N.B4,N.A4,N.G4,N.F4] },
+        { title: 'Bubblegum', notes: [N.C5,N.A4,N.G4,N.A4,N.C5,N.D5,N.E5,N.D5,N.C5,N.A4,N.G4,N.E4,N.G4,N.A4,N.G4,N.C4] },
+        { title: 'Evening Bell', notes: [N.E5,N.B4,N.G4,N.B4,N.C5,N.G4,N.E4,N.G4,N.A4,N.E4,N.C4,N.E4,N.D4,N.G4,N.B4,N.G4] },
+        { title: 'Cozy Blanket', notes: [N.F4,N.E4,N.D4,N.E4,N.F4,N.G4,N.A4,N.G4,N.F4,N.E4,N.D4,N.C4,N.D4,N.F4,N.A4,N.G4] },
+        { title: 'Music Box Joy', notes: [N.G5,N.F5,N.E5,N.D5,N.C5,N.D5,N.E5,N.G5,N.A5,N.G5,N.F5,N.E5,N.D5,N.C5,N.B4,N.C5] },
+        { title: 'Dreamer', notes: [N.A4,N.C5,N.G4,N.C5,N.F4,N.C5,N.E4,N.C5,N.D4,N.A4,N.G4,N.B4,N.C5,N.E5,N.D5,N.C5] },
+        { title: 'Forever Cute', notes: [N.C5,N.E5,N.D5,N.G5,N.F5,N.E5,N.D5,N.C5,N.A4,N.C5,N.B4,N.G4,N.A4,N.B4,N.C5,N.G4] },
+        { title: 'Best Wishes', notes: [N.G4,N.C5,N.E5,N.G5,N.E5,N.C5,N.F5,N.A5,N.G5,N.F5,N.E5,N.D5,N.C5,N.E5,N.G5,N.C5] }
+      ];
+      // Acak urutan 52 lagu setiap kali mulai dari awal
+      const playlist = [...SONG_BANK].sort(() => Math.random() - 0.5);
+      let songIdx = 0;
+      let melodyIdx = 0;
+      let score = 0, combo = 0, speed = 3.2, tiles = [], sparks = [], raf;
+
+      function currentSong() { return playlist[songIdx % playlist.length]; }
+
+      c.innerHTML = `<div class="flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-sm font-bold mb-1">
+          <span>Score: <span id="pt-s">0</span></span>
+          <span>Combo: <span id="pt-co">0</span>x</span>
+          <span class="text-[#ff5c93]">🎵 <span id="pt-song">${currentSong().title}</span> (${songIdx + 1}/${playlist.length})</span>
+        </div>
+        <canvas id="pt-c" width="320" height="520" class="rounded-2xl border-[3px] border-[#4a3347] w-full max-w-[380px] flex-1 min-h-0 max-h-[82dvh] cursor-pointer shadow-lg"></canvas>`;
       const cv = c.querySelector('#pt-c'), ctx = cv.getContext('2d');
-      const cols = ['#ff85b3', '#b388ff', '#80deea', '#ffd54f'];
+      const cols = ['#ff6b9d', '#9b72f2', '#38bdf8', '#fbbf24'];
+      const colsDark = ['#e04f80', '#7c4ee0', '#0284c7', '#d97706'];
       let spawnTimer = 0;
 
       cv.addEventListener('pointerdown', e => {
         const r = cv.getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * cv.width;
         const y = ((e.clientY - r.top) / r.height) * cv.height;
-        const hit = tiles.findIndex(t => !t.hit && x >= t.lane*70 && x <= (t.lane+1)*70 && y >= t.y - 10 && y <= t.y + 82);
+        const hit = tiles.findIndex(t => !t.hit && x >= t.lane*80 && x <= (t.lane+1)*80 && y >= t.y - 20 && y <= t.y + 120);
         if (hit >= 0) {
-          tiles[hit].hit = true;
-          score += 10; speed = Math.min(6.5, 2.6 + score * 0.012);
-          playTone([392, 440, 523, 587][tiles[hit].lane], 0.16, 'triangle', 0.08);
+          const t = tiles[hit];
+          t.hit = true;
+          combo++; score += 10 * Math.min(4, 1 + Math.floor(combo / 5));
+          speed = Math.min(7.5, 3.2 + score * 0.008);
+          const song = currentSong();
+          playTone(song.notes[melodyIdx], 0.3, 'triangle', 0.24);
+          melodyIdx++;
+          if (melodyIdx >= song.notes.length) {
+            melodyIdx = 0;
+            songIdx = (songIdx + 1) % playlist.length;
+            const ns = currentSong();
+            const label = c.querySelector('#pt-song');
+            if (label) label.textContent = `${ns.title} (${songIdx + 1}/${playlist.length})`;
+          }
+          for (let i = 0; i < 8; i++) {
+            sparks.push({ x: t.lane*80 + 40, y: t.y + 50, vx: (Math.random()-0.5)*7, vy: (Math.random()-0.5)*7, c: cols[t.lane], life: 1 });
+          }
           c.querySelector('#pt-s').textContent = score;
+          c.querySelector('#pt-co').textContent = combo;
         }
       });
 
       function loop() {
         spawnTimer++;
-        if (spawnTimer > Math.max(22, 48 - score * 0.06)) {
+        if (spawnTimer > Math.max(20, 42 - score * 0.04)) {
           spawnTimer = 0;
-          tiles.push({ lane: Math.floor(Math.random()*4), y: -72, hit: false });
+          tiles.push({ lane: Math.floor(Math.random()*4), y: -110, hit: false });
         }
-        ctx.fillStyle = '#fff5fa'; ctx.fillRect(0, 0, 280, 300);
-        ctx.strokeStyle = '#e6d5e8'; ctx.lineWidth = 2;
-        for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(i*70, 0); ctx.lineTo(i*70, 300); ctx.stroke(); }
+        // Background gradient malam pastel mewah
+        const bg = ctx.createLinearGradient(0, 0, 0, 520);
+        bg.addColorStop(0, '#2d1e3e'); bg.addColorStop(1, '#4f325c');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 320, 520);
+
+        // Jalur halus + hit zone di bawah
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.07)';
+          ctx.fillRect(i*80, 0, 80, 520);
+          ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5;
+          if (i > 0) { ctx.beginPath(); ctx.moveTo(i*80, 0); ctx.lineTo(i*80, 520); ctx.stroke(); }
+        }
+        ctx.fillStyle = 'rgba(255, 107, 157, 0.18)';
+        ctx.fillRect(0, 400, 320, 76);
+        ctx.strokeStyle = '#ff9ebb'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 438); ctx.lineTo(320, 438); ctx.stroke();
+
+        // Tiles glossy 3D
         tiles = tiles.filter(t => {
           t.y += speed;
           if (!t.hit) {
-            ctx.fillStyle = cols[t.lane]; ctx.strokeStyle = '#4a3347'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.roundRect(t.lane*70 + 6, t.y, 58, 68, 12); ctx.fill(); ctx.stroke();
+            const x = t.lane*80 + 7, y = t.y, w = 66, h = 98;
+            ctx.fillStyle = colsDark[t.lane];
+            ctx.beginPath(); ctx.roundRect(x, y + 5, w, h, 14); ctx.fill();
+            ctx.fillStyle = cols[t.lane];
+            ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.38)';
+            ctx.beginPath(); ctx.roundRect(x + 8, y + 8, w - 16, 18, 8); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('♪', x + w/2, y + h/2 + 8);
           }
-          return t.y < 320;
+          if (!t.hit && t.y > 520) { combo = 0; c.querySelector('#pt-co').textContent = combo; }
+          return t.y < 540;
+        });
+
+        // Sparks efek tekan
+        sparks = sparks.filter(s => {
+          s.x += s.vx; s.y += s.vy; s.life -= 0.05;
+          if (s.life <= 0) return false;
+          ctx.globalAlpha = s.life; ctx.fillStyle = s.c;
+          ctx.beginPath(); ctx.arc(s.x, s.y, 4.5, 0, Math.PI*2); ctx.fill();
+          ctx.globalAlpha = 1;
+          return true;
         });
         raf = requestAnimationFrame(loop);
       }
