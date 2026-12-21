@@ -1792,7 +1792,7 @@
         }
       }
 
-      // Labels for corners (Safari iOS safe: emoji & teks dipisah)
+      // Labels for corners (Safari iOS safe: emoji & text separated)
       hctx.save();
       HOUSE_OBJECTS.forEach(o => {
         if (o.isDoor) return;
@@ -2105,7 +2105,7 @@
       render();
     }
 
-    /* 4. SKY HOP (AWAN LEBIH SEDIKIT, KATA CINTA TIAP 300m, KATA SEMANGAT SAAT KALAH) */
+    /* 4. SKY HOP (HARDER CLOUDS, ENGLISH LOVE NOTES EVERY 300m, ENCOURAGEMENT ON FAIL) */
     function launchAdventure(c) {
       c.innerHTML = `<div class="flex gap-5 text-sm font-bold mb-1"><span>Height: <span id="sh-h">0</span>m</span><span>Best: <span id="sh-b">0</span>m</span></div>
         <div class="text-xs text-[#6e4e69] mb-1">Slide left/right to hop on the clouds! ☁️</div>
@@ -2119,34 +2119,47 @@
       cv.height = LH * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      let px = 170, targetX = 170, py = 320, vy = -11, score = 0, best = 0, t = 0, raf;
+      let px = 170, targetX = 170, py = 320, vy = -11.5, score = 0, best = 0, t = 0, raf;
       let lastMilestone = 0, toastTimer = null;
       let dir = 1;
       let plats = [];
       let puffs = [];
 
-      // Awan lebih sedikit (5 awan) supaya lebih seru & menantang
+      function makePlat(y, forceStatic = false) {
+        const moveChance = score >= 600 ? 0.65 : score >= 300 ? 0.45 : 0.25;
+        const moving = !forceStatic && Math.random() < moveChance;
+        const w = score >= 600 ? 52 : 58;
+        return {
+          x: 20 + Math.random() * (LW - w - 40),
+          y,
+          w,
+          moving,
+          vx: moving ? (Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.min(1.6, score / 900)) : 0
+        };
+      }
+
       function resetPlatforms() {
         plats = [];
-        for (let i = 0; i < 5; i++) {
-          plats.push({ x: 25 + Math.random() * 215, y: 400 - i * 88, w: 72 });
+        plats.push({ x: 130, y: 390, w: 72, moving: false, vx: 0 });
+        for (let i = 1; i < 4; i++) {
+          plats.push(makePlat(390 - i * 102, i === 1));
         }
       }
       resetPlatforms();
 
       const LOVE_300_MSGS = [
-        'I love you to the moon & back! 🌙💕',
-        '300m higher, and my love for you keeps growing! 💛',
-        'Hebat banget sayang! You are my everything! ✨',
-        'Kamu terbang setinggi cintaku padamu! 🦆💗',
-        'Bangga banget sama Duck kesayanganku! 🌟'
+        'I love you to the moon and back! 🌙💕',
+        'Higher and higher, just like my love for you! 💛',
+        'You are doing amazing, my sweet Duck! ✨',
+        'Every cloud feels brighter with you! 🦆💗',
+        'So proud of you, my favorite person! 🌟'
       ];
       const ENCOURAGE_MSGS = [
-        'Gapapa jatuh sayang, coba lagi yuk! Semangat! 💪💕',
-        'Hampir banget! Kamu pasti bisa lebih tinggi kali ini! ✨',
-        'Ayo ulang lagi cinta, aku selalu dukung kamu! 🥺💛',
-        'Jangan menyerah ya Duck lucu! Kamu jago kok! 🌟',
-        'Semangat terus! Aku yakin habis ini rekor baru! 🎉'
+        "It's okay, love! Try again, you got this! 💪💕",
+        'So close! I know you can fly even higher! ✨',
+        'Never give up, cutie! One more try! 🥺💛',
+        'You did great! Ready for a new record? 🌟',
+        "I'm always cheering for you! Let's go again! 🎉"
       ];
 
       function showToast(text, isWin = true) {
@@ -2174,35 +2187,43 @@
         }
       }
 
-      function drawCloudPlat(x, y, w) {
+      function drawCloudPlat(p) {
+        const { x, y, w, moving } = p;
         ctx.save();
         ctx.fillStyle = 'rgba(74,51,71,0.12)';
-        ctx.beginPath(); ctx.roundRect(x + 2, y + 6, w, 16, 10); ctx.fill();
-        ctx.fillStyle = '#fffdf9';
+        ctx.beginPath(); ctx.roundRect(x + 2, y + 6, w, 15, 9); ctx.fill();
+        ctx.fillStyle = moving ? '#e6f4ff' : '#fffdf9';
         ctx.strokeStyle = '#4a3347';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.3;
         ctx.beginPath();
-        ctx.arc(x + 16, y + 10, 11, Math.PI * 0.5, Math.PI * 1.5);
-        ctx.arc(x + w * 0.38, y + 5, 13, Math.PI, Math.PI * 1.9);
-        ctx.arc(x + w * 0.65, y + 6, 12, Math.PI * 1.1, Math.PI * 2);
-        ctx.arc(x + w - 16, y + 10, 11, Math.PI * 1.5, Math.PI * 0.5);
+        ctx.arc(x + 14, y + 10, 10, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.arc(x + w * 0.38, y + 5, 12, Math.PI, Math.PI * 1.9);
+        ctx.arc(x + w * 0.65, y + 6, 11, Math.PI * 1.1, Math.PI * 2);
+        ctx.arc(x + w - 14, y + 10, 10, Math.PI * 1.5, Math.PI * 0.5);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = 'rgba(255, 224, 236, 0.55)';
-        ctx.beginPath(); ctx.ellipse(x + w / 2, y + 14, w * 0.34, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = moving ? 'rgba(130, 195, 255, 0.55)' : 'rgba(255, 224, 236, 0.55)';
+        ctx.beginPath(); ctx.ellipse(x + w / 2, y + 13, w * 0.32, 3.5, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
       function loop() {
         t += 0.06;
-        px += (targetX - px) * 0.35;
-        vy += 0.40;
+        plats.forEach(p => {
+          if (p.moving) {
+            p.x += p.vx;
+            if (p.x < 12 || p.x + p.w > LW - 12) p.vx *= -1;
+          }
+        });
+
+        px += (targetX - px) * 0.36;
+        vy += 0.42;
         py += vy;
         if (vy > 0) {
           plats.forEach(p => {
-            if (px > p.x - 10 && px < p.x + p.w + 10 && py > p.y - 24 && py < p.y + 8) {
-              vy = -12.0; // Lompatan disesuaikan agar bisa sampai ke awan yang lebih sedikit
+            if (px > p.x - 8 && px < p.x + p.w + 8 && py > p.y - 24 && py < p.y + 8) {
+              vy = -12.6;
               spawnPuff(px, p.y + 4);
               playSFX('pop');
             }
@@ -2214,26 +2235,25 @@
           score += Math.round(dy * 0.3);
           if (score > best) best = score;
 
-          // Kata cinta muncul tiap 300m dan kelipatannya (300, 600, 900, ...)
           const nextMilestone = Math.floor(score / 300) * 300;
           if (nextMilestone >= 300 && nextMilestone > lastMilestone) {
             lastMilestone = nextMilestone;
             const msg = LOVE_300_MSGS[Math.floor((nextMilestone / 300 - 1) % LOVE_300_MSGS.length)];
-            showToast(`Yay! ${nextMilestone}m! ${msg}`, true);
+            showToast(`${nextMilestone}m! ${msg}`, true);
           }
 
-          plats.forEach(p => {
-            p.y += dy;
-            if (p.y > 460) {
-              p.y = -14;
-              p.x = 20 + Math.random() * 226;
-            }
-          });
+          plats.forEach(p => { p.y += dy; });
+          plats = plats.filter(p => p.y < 460);
+          while (plats.length < 4) {
+            const topY = plats.reduce((m, p) => Math.min(m, p.y), 400);
+            const gap = 98 + Math.random() * 20;
+            plats.push(makePlat(topY - gap));
+          }
           c.querySelector('#sh-h').textContent = score;
           c.querySelector('#sh-b').textContent = best;
         }
         if (py > 460) {
-          py = 300; vy = -12.0; score = 0; lastMilestone = 0;
+          py = 300; vy = -12.6; score = 0; lastMilestone = 0;
           resetPlatforms();
           playSFX('sad');
           const enc = ENCOURAGE_MSGS[Math.floor(Math.random() * ENCOURAGE_MSGS.length)];
@@ -2255,7 +2275,7 @@
           ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
         }
 
-        plats.forEach(p => drawCloudPlat(p.x, p.y, p.w));
+        plats.forEach(p => drawCloudPlat(p));
 
         puffs = puffs.filter(pf => {
           pf.x += pf.vx; pf.y += pf.vy; pf.life -= 0.045;
@@ -2445,41 +2465,41 @@
       render();
     }
 
-    /* 10. PIANO TILES — CONTINUOUS, SHUFFLED, SPEED UP & SWEET MESSAGES */
+    /* 10. PIANO TILES — ENGLISH, NO SONG-CHANGE SFX, LONG/SHORT HOLD TILES */
     function launchPianoTiles(c) {
       const SONG_BANK = [
         {
           title: "Can't Help Falling in Love",
           bpm: 102,
           notes: [
-            [N.C4,1],[N.G4,1],[N.C4,1],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.E4,1],[N.D4,1],[N.G3,1],
-            [N.A3,1],[N.B3,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,1.5]
+            [N.C4,1.2],[N.G4,1.2],[N.C4,1],[N.D4,0.5],[N.E4,0.5],[N.F4,1.2],[N.E4,1],[N.D4,1],[N.G3,1.5],
+            [N.A3,1],[N.B3,1],[N.C4,1],[N.D4,1],[N.E4,1.2],[N.F4,1],[N.E4,1],[N.D4,1],[N.C4,2]
           ]
         },
         {
           title: 'Happy Birthday',
           bpm: 118,
           notes: [
-            [N.G4,0.75],[N.G4,0.25],[N.A4,1],[N.G4,1],[N.C5,1],[N.B4,1.8],
-            [N.G4,0.75],[N.G4,0.25],[N.A4,1],[N.G4,1],[N.D5,1],[N.C5,1.8],
-            [N.G4,0.75],[N.G4,0.25],[N.G5,1],[N.E5,1],[N.C5,1],[N.B4,1],[N.A4,1.6],
-            [N.F5,0.75],[N.F5,0.25],[N.E5,1],[N.C5,1],[N.D5,1],[N.C5,2]
+            [N.G4,0.75],[N.G4,0.35],[N.A4,1],[N.G4,1],[N.C5,1],[N.B4,2],
+            [N.G4,0.75],[N.G4,0.35],[N.A4,1],[N.G4,1],[N.D5,1],[N.C5,2],
+            [N.G4,0.75],[N.G4,0.35],[N.G5,1],[N.E5,1],[N.C5,1],[N.B4,1],[N.A4,1.8],
+            [N.F5,0.75],[N.F5,0.35],[N.E5,1],[N.C5,1],[N.D5,1],[N.C5,2.2]
           ]
         },
         {
           title: 'Twinkle Twinkle',
           bpm: 118,
           notes: [
-            [N.C4,1],[N.C4,1],[N.G4,1],[N.G4,1],[N.A4,1],[N.A4,1],[N.G4,1.8],
-            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,1.8]
+            [N.C4,1],[N.C4,1],[N.G4,1],[N.G4,1],[N.A4,1],[N.A4,1],[N.G4,2],
+            [N.F4,1],[N.F4,1],[N.E4,1],[N.E4,1],[N.D4,1],[N.D4,1],[N.C4,2]
           ]
         },
         {
           title: 'You Are My Sunshine',
           bpm: 116,
           notes: [
-            [N.G4,0.5],[N.C4,0.5],[N.D4,0.5],[N.E4,1],[N.E4,1],[N.E4,0.5],[N.D4,0.5],[N.E4,0.5],[N.C4,1.5],
-            [N.C4,0.5],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.A4,1],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,1.5]
+            [N.G4,0.5],[N.C4,0.5],[N.D4,0.5],[N.E4,1],[N.E4,1],[N.E4,0.5],[N.D4,0.5],[N.E4,0.5],[N.C4,1.8],
+            [N.C4,0.5],[N.D4,0.5],[N.E4,0.5],[N.F4,1],[N.A4,1],[N.A4,0.5],[N.G4,0.5],[N.F4,0.5],[N.E4,1.8]
           ]
         },
         {
@@ -2487,7 +2507,7 @@
           bpm: 122,
           notes: [
             [N.E4,1],[N.E4,1],[N.F4,1],[N.G4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.D4,1],
-            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.E4,1.5],[N.D4,0.5],[N.D4,1.8]
+            [N.C4,1],[N.C4,1],[N.D4,1],[N.E4,1],[N.E4,1.6],[N.D4,0.5],[N.D4,2]
           ]
         },
         {
@@ -2495,15 +2515,15 @@
           bpm: 114,
           notes: [
             [N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.Gs4,0.5],[N.A4,0.5],[N.E4,0.5],[N.A4,0.5],[N.D4,0.5],
-            [N.A4,0.5],[N.B4,0.5],[N.Cs5,0.5],[N.D5,0.5],[N.E5,1],[N.D5,0.5],[N.Cs5,0.5],[N.B4,1]
+            [N.A4,0.5],[N.B4,0.5],[N.Cs5,0.5],[N.D5,0.5],[N.E5,1.4],[N.D5,0.5],[N.Cs5,0.5],[N.B4,1.5]
           ]
         },
         {
           title: 'Für Elise',
           bpm: 118,
           notes: [
-            [N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.B4,0.5],[N.D5,0.5],[N.C5,0.5],[N.A4,1.2],
-            [N.C4,0.5],[N.E4,0.5],[N.A4,0.5],[N.B4,1.2]
+            [N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.Eb5,0.5],[N.E5,0.5],[N.B4,0.5],[N.D5,0.5],[N.C5,0.5],[N.A4,1.6],
+            [N.C4,0.5],[N.E4,0.5],[N.A4,0.5],[N.B4,1.6]
           ]
         },
         {
@@ -2511,25 +2531,25 @@
           bpm: 110,
           notes: [
             [N.E5,1],[N.D5,1],[N.C5,1],[N.B4,1],[N.A4,1],[N.G4,1],[N.A4,1],[N.B4,1],
-            [N.C5,1],[N.B4,1],[N.A4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.F4,1],[N.G4,1.5]
+            [N.C5,1],[N.B4,1],[N.A4,1],[N.G4,1],[N.F4,1],[N.E4,1],[N.F4,1],[N.G4,2]
           ]
         }
       ];
 
       const CHANGE_SONG_MSGS = [
-        'Lagu baru! Makin cepat nih, semangat sayang! 💕',
-        'Hebat banget! Lanjut lagu berikutnya yaa ✨',
-        'Jago banget sih Duck kesayangan! Makin seru 🔥',
-        'Yay! Ganti lagu, aku bangga banget sama kamu 💛',
-        'Keren! Jangan berhenti, fokus terus ya cinta! 🌟'
+        'New song! Faster now, you got this love! 💕',
+        'So good! Keep going to the next song! ✨',
+        'Amazing job, my sweet Duck! Feel the beat! 🔥',
+        'New song! I am so proud of you! 💛',
+        'Awesome! Stay focused, my love! 🌟'
       ];
 
       const FAIL_MSGS = [
-        'Yah kelewat 3 not! Gapapa kok sayang, coba lagi yuk! 💪',
-        'Semangat terus cinta! Tadi udah bagus banget! 💕',
-        'Hampir aja! Tarik napas, ayo coba lagi dengan lagu baru 🎵',
-        'Gak apa-apa gagal sekali, aku selalu dukung kamu! 🥺💛',
-        'Yuk ulang lagi! Pasti lebih tinggi skornya kali ini! ✨'
+        'Missed 3 notes! No worries love, try again! 💪',
+        'You did so well! Ready to play another round? 💕',
+        'So close! Take a breath and try the next song! 🎵',
+        "It's okay, I'm always cheering for you! 🥺💛",
+        'Let us try again! You will beat your best score! ✨'
       ];
 
       const MAX_MISS = 3;
@@ -2541,6 +2561,7 @@
       let tiles = [], sparks = [], raf = null;
       let spawnCooldown = 0;
       let gameOver = false;
+      const activeHolds = new Map();
 
       function shuffleSongs() {
         playlist = [...SONG_BANK].sort(() => Math.random() - 0.5);
@@ -2561,14 +2582,14 @@
           <span>Miss: <span id="pt-miss">0</span>/${MAX_MISS}</span>
         </div>
         <div class="text-xs font-extrabold text-[#ff5c93] mb-0.5">🎹 <span id="pt-song">${currentSong().title}</span></div>
-        <div id="pt-msg" class="text-[11px] font-bold text-[#6e4e69] bg-[#ffe6f0] border border-[#4a3347] rounded-full px-3 py-0.5 mb-1.5 text-center min-h-[22px] flex items-center justify-center">Tap notnya sesuai irama, semangat! 💕</div>
+        <div id="pt-msg" class="text-[11px] font-bold text-[#6e4e69] bg-[#ffe6f0] border border-[#4a3347] rounded-full px-3 py-0.5 mb-1.5 text-center min-h-[22px] flex items-center justify-center">Tap short notes &amp; hold long notes! 💕</div>
         <div class="relative w-full max-w-[380px] flex-1 min-h-0 max-h-[76dvh] flex justify-center">
-          <canvas id="pt-c" width="320" height="520" class="rounded-2xl border-[3px] border-[#4a3347] w-full h-full cursor-pointer shadow-lg"></canvas>
+          <canvas id="pt-c" width="320" height="520" class="rounded-2xl border-[3px] border-[#4a3347] w-full h-full cursor-pointer shadow-lg touch-none"></canvas>
           <div id="pt-over" class="hidden absolute inset-0 rounded-2xl bg-[#3a223b]/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center gap-3">
             <div class="text-4xl">🥺💕</div>
             <div id="pt-over-msg" class="text-sm sm:text-base font-bold text-white leading-relaxed"></div>
-            <div class="text-xs font-bold text-[#ffe066]">Skor Akhir: <span id="pt-final-s">0</span></div>
-            <button id="pt-retry" class="cozy-btn primary px-6 py-2 text-sm">Coba Lagi (Lagu Acak) 🎵</button>
+            <div class="text-xs font-bold text-[#ffe066]">Final Score: <span id="pt-final-s">0</span></div>
+            <button id="pt-retry" class="cozy-btn primary px-6 py-2 text-sm">Try Again (Random Song) 🎵</button>
           </div>
         </div>`;
 
@@ -2580,6 +2601,7 @@
 
       function resetGame() {
         shuffleSongs();
+        activeHolds.clear();
         score = 0; combo = 0; missed = 0;
         speed = 3.2;
         tiles = []; sparks = [];
@@ -2589,7 +2611,7 @@
         c.querySelector('#pt-co').textContent = '0';
         c.querySelector('#pt-miss').textContent = '0';
         c.querySelector('#pt-song').textContent = currentSong().title;
-        if (msgEl) msgEl.textContent = 'Lagu baru diacak! Semangat mainnya sayang! 💕';
+        if (msgEl) msgEl.textContent = 'New shuffled song! You got this love! 💕';
         overEl.classList.add('hidden');
       }
 
@@ -2605,29 +2627,44 @@
         const r = cv.getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * cv.width;
         const y = ((e.clientY - r.top) / r.height) * cv.height;
-        const hit = tiles.findIndex(t => !t.hit && x >= t.lane*80 && x <= (t.lane+1)*80 && y >= t.y - 24 && y <= t.y + 124);
-        if (hit >= 0) {
-          const t = tiles[hit];
-          t.hit = true;
+        const hit = tiles.find(t => !t.hit && !t.holding && x >= t.lane*80 && x <= (t.lane+1)*80 && y >= t.y - 22 && y <= t.y + t.h + 24);
+        if (hit) {
           combo++;
           score += 10 * Math.min(4, 1 + Math.floor(combo / 5));
-          speed = Math.min(7.8, speed + 0.03);
+          speed = Math.min(7.8, speed + 0.025);
 
-          const song = currentSong();
-          const notePair = t.songNotes[t.noteIndex] || song.notes[0];
-          const durSec = Math.max(0.4, (60 / song.bpm) * notePair[1] * 1.4);
-          playPianoNote(notePair[0], durSec);
+          const durSec = Math.max(0.35, (60 / hit.songBpm) * hit.beats * 1.45);
+          playPianoNote(hit.freq, durSec);
+
+          if (hit.isLong) {
+            hit.holding = true;
+            activeHolds.set(e.pointerId, hit);
+          } else {
+            hit.hit = true;
+          }
 
           for (let i = 0; i < 8; i++) {
-            sparks.push({ x: t.lane*80 + 40, y: t.y + 50, vx: (Math.random()-0.5)*7, vy: (Math.random()-0.5)*7, c: cols[t.lane], life: 1 });
+            sparks.push({ x: hit.lane*80 + 40, y: Math.min(hit.y + hit.h - 20, 440), vx: (Math.random()-0.5)*7, vy: (Math.random()-0.5)*7, c: cols[hit.lane], life: 1 });
           }
           c.querySelector('#pt-s').textContent = score;
           c.querySelector('#pt-co').textContent = combo;
         }
       });
 
+      function endHold(e) {
+        const t = activeHolds.get(e.pointerId);
+        if (t) {
+          t.holding = false;
+          t.hit = true;
+          activeHolds.delete(e.pointerId);
+        }
+      }
+      cv.addEventListener('pointerup', endHold);
+      cv.addEventListener('pointercancel', endHold);
+
       function triggerGameOver() {
         gameOver = true;
+        activeHolds.clear();
         playSFX('sad');
         c.querySelector('#pt-over-msg').textContent = FAIL_MSGS[Math.floor(Math.random() * FAIL_MSGS.length)];
         c.querySelector('#pt-final-s').textContent = score;
@@ -2639,17 +2676,24 @@
           const song = currentSong();
           spawnCooldown--;
           if (spawnCooldown <= 0) {
-            const [, beats] = song.notes[melodyIdx];
+            const [freq, beats] = song.notes[melodyIdx];
+            const isLong = beats >= 1.2;
+            const tileH = isLong ? Math.min(200, Math.round(beats * 82)) : 74;
             const speedFactor = 3.2 / speed;
-            const framesForBeat = Math.round(((60 / song.bpm) * beats * 60) * 0.9 * speedFactor);
-            spawnCooldown = Math.max(15, framesForBeat);
+            const framesForBeat = Math.round(((60 / song.bpm) * beats * 60) * 0.95 * speedFactor);
+            spawnCooldown = Math.max(18, framesForBeat);
 
             tiles.push({
               lane: Math.floor(Math.random() * 4),
-              y: -110,
+              y: -tileH - 12,
+              h: tileH,
+              beats,
+              isLong,
+              freq,
+              songBpm: song.bpm,
               hit: false,
-              noteIndex: melodyIdx,
-              songNotes: song.notes
+              holding: false,
+              holdProgress: 0
             });
 
             melodyIdx++;
@@ -2659,8 +2703,8 @@
               if (songIdx >= playlist.length) shuffleSongs();
               speed = Math.min(8.2, speed + 0.35);
               c.querySelector('#pt-song').textContent = currentSong().title;
+              // Text only when changing songs (no extra sound effect)
               if (msgEl) msgEl.textContent = CHANGE_SONG_MSGS[Math.floor(Math.random() * CHANGE_SONG_MSGS.length)];
-              playSFX('win');
             }
           }
         }
@@ -2682,18 +2726,47 @@
 
         tiles = tiles.filter(t => {
           if (!gameOver) t.y += speed;
+
+          if (t.holding && !gameOver) {
+            t.holdProgress = Math.min(1, t.holdProgress + (speed / t.h));
+            score += 1;
+            c.querySelector('#pt-s').textContent = score;
+            if (Math.random() < 0.35) {
+              sparks.push({ x: t.lane*80 + 40 + (Math.random()-0.5)*28, y: 438, vx: (Math.random()-0.5)*4, vy: -2 - Math.random()*3, c: '#ffe066', life: 0.9 });
+            }
+            if (t.holdProgress >= 1) {
+              t.holding = false;
+              t.hit = true;
+            }
+          }
+
           if (!t.hit) {
-            const x = t.lane*80 + 7, y = t.y, w = 66, h = 98;
+            const x = t.lane*80 + 7, y = t.y, w = 66, h = t.h;
             ctx.fillStyle = colsDark[t.lane];
             ctx.beginPath(); ctx.roundRect(x, y + 5, w, h, 14); ctx.fill();
-            ctx.fillStyle = cols[t.lane];
+            ctx.fillStyle = t.holding ? '#ffe066' : cols[t.lane];
             ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill();
-            ctx.fillStyle = 'rgba(255,255,255,0.38)';
-            ctx.beginPath(); ctx.roundRect(x + 8, y + 8, w - 16, 18, 8); ctx.fill();
-            ctx.fillStyle = '#fff'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('♪', x + w/2, y + h/2 + 8);
+
+            if (t.isLong) {
+              ctx.fillStyle = 'rgba(255,255,255,0.55)';
+              ctx.beginPath(); ctx.roundRect(x + w/2 - 5, y + 18, 10, h - 36, 5); ctx.fill();
+              if (t.holding) {
+                const fillH = Math.max(0, (h - 24) * t.holdProgress);
+                ctx.fillStyle = '#fffdf9';
+                ctx.beginPath(); ctx.roundRect(x + w/2 - 6, y + h - 18 - fillH, 12, fillH, 6); ctx.fill();
+              }
+            } else {
+              ctx.fillStyle = 'rgba(255,255,255,0.38)';
+              ctx.beginPath(); ctx.roundRect(x + 8, y + 8, w - 16, 16, 8); ctx.fill();
+            }
+
+            ctx.fillStyle = t.holding ? '#4a3347' : '#fff';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(t.isLong ? 'HOLD' : '♪', x + w/2, y + h - 14);
           }
-          if (!gameOver && !t.hit && t.y > 520) {
+
+          if (!gameOver && !t.hit && !t.holding && t.y > 520) {
             combo = 0;
             missed++;
             c.querySelector('#pt-co').textContent = '0';
@@ -2701,7 +2774,7 @@
             if (missed >= MAX_MISS) triggerGameOver();
             return false;
           }
-          return t.y < 540;
+          return t.y < 540 + t.h;
         });
 
         sparks = sparks.filter(s => {
